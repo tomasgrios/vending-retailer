@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { CloudUpload, Image as ImageIcon, Loader2, ScanBarcode, Search, X } from "lucide-react";
+import { Camera, CloudUpload, Image as ImageIcon, Loader2, ScanBarcode, Search, X } from "lucide-react";
 
 import { lookupBarcode } from "@/app/actions/barcodeActions";
 import { createProduct, updateProduct } from "@/app/actions/portalActions";
@@ -26,6 +26,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
+import { toUploadableJpeg } from "@/lib/image";
 import { PRODUCT_CATEGORIES, categoryMeta } from "@/lib/product-categories";
 import { cn } from "@/lib/utils";
 import type { PortalProduct } from "@/services/portalService";
@@ -55,6 +56,7 @@ function ProductFormBody({
     const router = useRouter();
     const isEdit = !!product;
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const cameraInputRef = useRef<HTMLInputElement>(null);
 
     const [name, setName] = useState(product?.name ?? "");
     const [ean, setEan] = useState(product?.ean ?? "");
@@ -67,6 +69,7 @@ function ProductFormBody({
     const [removeImage, setRemoveImage] = useState(false);
     const [imageError, setImageError] = useState<string | null>(null);
     const [isDragging, setIsDragging] = useState(false);
+    const [processing, setProcessing] = useState(false);
     const [loading, setLoading] = useState(false);
     const [scanning, setScanning] = useState(startScanning);
     const [searching, setSearching] = useState(false);
@@ -81,25 +84,43 @@ function ProductFormBody({
     const currentImage = removeImage ? null : (previewUrl ?? product?.imageUrl ?? null);
     const isValid = name.trim() !== "" && category !== "" && EAN_PATTERN.test(ean.trim());
 
-    // Valida y aplica un archivo, venga del selector o de arrastrar y soltar
-    function applyFile(file: File) {
+    // Valida y aplica un archivo: de la galería, de la cámara o arrastrado.
+    // Una foto del celular pesa varios MB: se achica sola para entrar en el límite.
+    async function applyFile(file: File) {
         if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
             setImageError("La imagen debe ser PNG, JPEG, WebP o SVG.");
             return;
         }
+
+        let ready = file;
+        const isSvg = file.type === "image/svg+xml";
         if (file.size > MAX_IMAGE_BYTES) {
-            setImageError("La imagen debe pesar menos de 2 MB.");
-            return;
+            if (isSvg) {
+                setImageError("El SVG debe pesar menos de 2 MB.");
+                return;
+            }
+            setProcessing(true);
+            try {
+                // Las fotos de producto se ven chicas: 1600 px de lado sobra
+                const blob = await toUploadableJpeg(file, { maxSide: 1600, maxBytes: MAX_IMAGE_BYTES });
+                ready = new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+            } catch {
+                setImageError("No pudimos procesar la foto. Probá con otra.");
+                return;
+            } finally {
+                setProcessing(false);
+            }
         }
+
         setImageError(null);
-        setImageFile(file);
-        setPreviewUrl(URL.createObjectURL(file));
+        setImageFile(ready);
+        setPreviewUrl(URL.createObjectURL(ready));
         setRemoveImage(false);
     }
 
     function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
         const file = e.target.files?.[0];
-        if (file) applyFile(file);
+        if (file) void applyFile(file);
         e.target.value = ""; // permite volver a elegir el mismo archivo
     }
 
@@ -107,11 +128,12 @@ function ProductFormBody({
         e.preventDefault();
         setIsDragging(false);
         const file = e.dataTransfer.files?.[0];
-        if (file) applyFile(file);
+        if (file) void applyFile(file);
     }
 
     function handleRemoveImage() {
         if (fileInputRef.current) fileInputRef.current.value = "";
+        if (cameraInputRef.current) cameraInputRef.current.value = "";
         setImageFile(null);
         setPreviewUrl(null);
         setImageError(null);
@@ -256,15 +278,40 @@ function ProductFormBody({
                                 className="hidden"
                                 onChange={handleFileChange}
                             />
-                            <div className="flex items-center gap-1">
+                            {/* Cámara trasera del celular: en la computadora este input no se muestra */}
+                            <input
+                                ref={cameraInputRef}
+                                type="file"
+                                accept="image/*"
+                                capture="environment"
+                                className="hidden"
+                                onChange={handleFileChange}
+                            />
+                            <div className="flex flex-wrap items-center gap-1">
                                 <Button
                                     type="button"
                                     variant="outline"
                                     size="sm"
+                                    disabled={processing}
+                                    onClick={() => cameraInputRef.current?.click()}
+                                    className="md:hidden"
+                                >
+                                    {processing ? <Loader2 className="animate-spin" /> : <Camera />}
+                                    Sacar foto
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={processing}
                                     onClick={() => fileInputRef.current?.click()}
                                 >
-                                    <CloudUpload />
-                                    {currentImage ? "Reemplazar" : "Subir foto"}
+                                    {processing ? <Loader2 className="animate-spin" /> : <CloudUpload />}
+                                    {processing
+                                        ? "Procesando..."
+                                        : currentImage
+                                          ? "Reemplazar"
+                                          : "Elegir foto"}
                                 </Button>
                                 {currentImage && (
                                     <Button
@@ -288,7 +335,7 @@ function ProductFormBody({
                                 {imageError ??
                                     (isDragging
                                         ? "Soltá la imagen acá"
-                                        : "Arrastrala o subila. PNG, JPEG, WebP o SVG, hasta 2 MB.")}
+                                        : "Sacá una foto, elegila de tu galería o arrastrala. Si es muy pesada, se achica sola.")}
                             </p>
                         </div>
                     </div>

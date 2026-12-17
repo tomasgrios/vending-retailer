@@ -16,30 +16,9 @@ import {
 } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast";
 import { formatDate } from "@/lib/format";
+import { toUploadableJpeg } from "@/lib/image";
 
 import { VendingPlaceholder } from "./VendingPlaceholder";
-
-const MAX_SIDE = 2000;
-const MAX_BYTES = 2 * 1024 * 1024; // límite del backend
-
-/** Achica la foto del celular a un JPEG que entre en el límite de subida. */
-async function toUploadableJpeg(file: File) {
-    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-
-    for (const quality of [0.85, 0.7, 0.55]) {
-        const blob = await new Promise<Blob | null>((resolve) =>
-            canvas.toBlob(resolve, "image/jpeg", quality),
-        );
-        if (blob && blob.size <= MAX_BYTES) return blob;
-    }
-    throw new Error("La imagen es demasiado grande.");
-}
 
 export function RefillImageCard({
     deviceId,
