@@ -7,6 +7,8 @@ export interface BarcodeSuggestion {
     category: string | null;
     /** Foto frontal ya descargada, lista para armar un File en el cliente. */
     image: { base64: string; type: string } | null;
+    /** El producto tiene foto pero no pudimos bajarla (el servidor de imágenes tardó o falló). */
+    imageFailed: boolean;
 }
 
 interface OffProduct {
@@ -53,13 +55,22 @@ function buildName(p: OffProduct): string | null {
     return parts.join(" ");
 }
 
+// El servidor de imágenes de Open Food Facts a veces tarda o corta: un reintento alcanza casi siempre
 async function downloadImage(url: string) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+        const image = await downloadImageOnce(url);
+        if (image) return image;
+    }
+    return null;
+}
+
+async function downloadImageOnce(url: string) {
     try {
         const parsed = new URL(url);
         // Solo bajamos imágenes del propio Open Food Facts
         if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(OFF_HOST)) return null;
 
-        const res = await fetch(parsed, { signal: AbortSignal.timeout(8000) });
+        const res = await fetch(parsed, { signal: AbortSignal.timeout(10000) });
         if (!res.ok) return null;
         const type = res.headers.get("content-type")?.split(";")[0] ?? "";
         if (!IMAGE_TYPES.includes(type)) return null;
@@ -107,7 +118,12 @@ export async function lookupBarcode(
         return {
             success: true,
             found: true,
-            data: { name, category: guessCategory(p.categories_tags), image },
+            data: {
+                name,
+                category: guessCategory(p.categories_tags),
+                image,
+                imageFailed: Boolean(p.image_front_url) && !image,
+            },
         };
     } catch {
         return { success: false };

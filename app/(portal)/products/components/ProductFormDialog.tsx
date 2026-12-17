@@ -163,7 +163,7 @@ function ProductFormBody({
             return;
         }
 
-        const { name: foundName, category: foundCategory, image } = result.data;
+        const { name: foundName, category: foundCategory, image, imageFailed } = result.data;
         if (foundName) setName((current) => (current.trim() ? current : foundName));
         if (foundCategory) setCategory((current) => current || foundCategory);
         if (image && !imageFile && !product?.imageUrl) {
@@ -172,7 +172,9 @@ function ProductFormBody({
         }
         toast.add({
             title: "¡Lo encontramos!",
-            description: "Revisá los datos y elegí la categoría si falta.",
+            description: imageFailed
+                ? "No pudimos bajar la foto (el servidor tardó). Volvé a escanear o sacala vos."
+                : "Revisá los datos y elegí la categoría si falta.",
             type: "success",
         });
     }
