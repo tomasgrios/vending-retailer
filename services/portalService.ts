@@ -1,0 +1,313 @@
+import { apiFetch } from "./apiClient";
+
+/*
+Contrato del portal de retailers (vending-server, /api/v1/portal). Todo se filtra en
+el backend por el retailer del token. Si el backend cambia, se actualiza acá.
+*/
+
+export type ProductCategory =
+    | "drinks"
+    | "meals"
+    | "snacks"
+    | "sweets"
+    | "healthy"
+    | "convenience";
+
+export type DeviceStatus = "online" | "offline" | "maintenance" | "disabled";
+export type TransactionStatus = "pending" | "completed" | "cancelled" | "failed";
+export type PaymentStatus = "pending" | "paid" | "refunded" | "rejected";
+export type SeriesRange = "24h" | "7d" | "30d";
+
+export interface Profile {
+    id: string;
+    name: string;
+    accessEmail: string | null;
+    logoUrl: string | null;
+    address: string | null;
+    publicEmail: string | null;
+    phone: string | null;
+    website: string | null;
+    currency: string;
+    country: string | null;
+    counts: { devices: number; products: number; planograms: number };
+}
+
+export interface TransactionRow {
+    id: string;
+    number: number;
+    status: TransactionStatus;
+    paymentStatus: PaymentStatus;
+    createdAt: string;
+    device: { id: string; name: string } | null;
+    units: number;
+    total: number;
+    firstItem: string | null;
+    distinctItems: number;
+}
+
+export interface Overview {
+    currency: string;
+    kpis: {
+        salesToday: number;
+        salesSameDayLastWeek: number;
+        transactionsToday: number;
+        transactionsSameDayLastWeek: number;
+        salesLast7d: number;
+        transactionsLast7d: number;
+        avgTicket7d: number;
+        completed7d: number;
+        pending: number;
+        devices: { total: number; online: number };
+    };
+    /** Transacciones por día de la semana (0 = lunes) y hora, últimas 4 semanas */
+    heatmap: {
+        days: number;
+        total: number;
+        grid: number[][];
+        peak: { day: number; hour: number; count: number } | null;
+    };
+    topProducts: { name: string; units: number; sales: number }[];
+    topDevices: { id: string; name: string; transactions: number; sales: number }[];
+    fleet: { online: number; offline: number; disabled: number; maintenance: number };
+    recent: TransactionRow[];
+}
+
+export interface Series {
+    range: SeriesRange;
+    bucket: "hour" | "day";
+    currency: string;
+    mixedCurrency: boolean;
+    buckets: {
+        start: string;
+        label: string;
+        sales: number;
+        transactions: number;
+        prevSales: number;
+        prevTransactions: number;
+    }[];
+    totals: {
+        sales: number;
+        transactions: number;
+        prevSales: number;
+        prevTransactions: number;
+    };
+}
+
+export interface DeviceSummary {
+    id: string;
+    name: string;
+    description: string | null;
+    status: DeviceStatus;
+    lastHeartbeat: string | null;
+    planogram: { id: string; name: string } | null;
+    productsCount: number;
+    sales30d: number;
+    transactions30d: number;
+    refillImage: { url: string; uploadedAt: string } | null;
+}
+
+export interface CatalogItem {
+    productId: string;
+    name: string;
+    /** Solo viene en el detalle del planograma */
+    ean?: string;
+    category: ProductCategory;
+    imageUrl: string | null;
+    enabled: boolean;
+    price: number;
+}
+
+export interface DeviceDetail {
+    id: string;
+    name: string;
+    description: string | null;
+    status: DeviceStatus;
+    lastHeartbeat: string | null;
+    registeredAt: string;
+    sales30d: number;
+    transactions30d: number;
+    planogram: { id: string; name: string; items: CatalogItem[] } | null;
+    recent: TransactionRow[];
+}
+
+export interface TransactionDetail {
+    id: string;
+    number: number;
+    status: TransactionStatus;
+    paymentStatus: PaymentStatus;
+    createdAt: string;
+    finalizedAt: string | null;
+    device: { id: string; name: string } | null;
+    items: { name: string; quantity: number; unitPrice: number; subtotal: number }[];
+    total: number;
+}
+
+export interface PortalProduct {
+    id: string;
+    name: string;
+    ean: string;
+    sku: string | null;
+    category: ProductCategory;
+    imageUrl: string | null;
+    enabled: boolean;
+    planograms: number;
+    minPrice: number | null;
+    maxPrice: number | null;
+}
+
+export interface PlanogramSummary {
+    id: string;
+    name: string;
+    description: string | null;
+    itemsCount: number;
+    devices: { id: string; name: string }[];
+    /** Hasta 4 fotos de productos, para la portada */
+    previewImages: string[];
+}
+
+export interface PlanogramDetail {
+    id: string;
+    name: string;
+    description: string | null;
+    devices: { id: string; name: string }[];
+    items: CatalogItem[];
+}
+
+export interface Pagination {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+}
+
+export interface TransactionFilters {
+    page?: number;
+    limit?: number;
+    /** Uno o varios estados separados por coma */
+    status?: string;
+    /** Uno o varios vendings (uuid) separados por coma */
+    deviceId?: string;
+    /** Número de operación */
+    search?: string;
+    /** "newest" (default) | "oldest" */
+    sort?: string;
+    from?: string;
+    to?: string;
+}
+
+export interface ProductFilters {
+    /** Nombre, EAN o SKU */
+    search?: string;
+    /** Una o varias categorías separadas por coma */
+    category?: string;
+    /** "enabled", "disabled" o ambos separados por coma */
+    status?: string;
+    /** "az" (default) | "za" */
+    sort?: string;
+}
+
+export interface PlanogramItemInput {
+    productId: string;
+    price: number;
+    sortOrder: number;
+}
+
+export interface PlanogramPayload {
+    name?: string;
+    description?: string;
+    /** Si viene, reemplaza TODOS los ítems del planograma */
+    items?: PlanogramItemInput[];
+}
+
+export interface DevicePayload {
+    name?: string;
+    description?: string;
+    planogramId?: string | null;
+}
+
+export const getProfile = () => apiFetch<{ data: Profile }>("/me");
+export const getOverview = () => apiFetch<{ data: Overview }>("/overview");
+export const getSeries = (range: SeriesRange) =>
+    apiFetch<{ data: Series }>("/series", { query: { range } });
+export interface RefillImage {
+    /** URL firmada, vence en una hora */
+    url: string;
+    uploadedAt: string;
+}
+
+export const getRefillImage = (deviceId: string) =>
+    apiFetch<{ data: RefillImage | null }>(
+        `/devices/${encodeURIComponent(deviceId)}/refill-image`,
+    );
+export const uploadRefillImage = (deviceId: string, formData: FormData) =>
+    apiFetch<{ data: RefillImage }>(
+        `/devices/${encodeURIComponent(deviceId)}/refill-image`,
+        { method: "POST", body: formData },
+    );
+
+export interface TelegramStatus {
+    available: boolean;
+    linked: boolean;
+    sales: boolean;
+    offline: boolean;
+    weekly: boolean;
+}
+
+export const getTelegram = () => apiFetch<{ data: TelegramStatus }>("/telegram");
+export const createTelegramLink = () =>
+    apiFetch<{ data: { url: string } }>("/telegram/link", { method: "POST" });
+export const saveTelegram = (preferences: TelegramStatus) =>
+    apiFetch<{ data: TelegramStatus }>("/telegram", {
+        method: "PATCH",
+        body: JSON.stringify(preferences),
+    });
+export const unlinkTelegram = () =>
+    apiFetch<{ data: TelegramStatus }>("/telegram/unlink", { method: "POST" });
+export const testTelegram = () =>
+    apiFetch<{ data: TelegramStatus }>("/telegram/test", { method: "POST" });
+
+export const getDevices = () => apiFetch<{ data: DeviceSummary[] }>("/devices");
+export const getDevice = (id: string) =>
+    apiFetch<{ data: DeviceDetail }>(`/devices/${encodeURIComponent(id)}`);
+export const getTransactions = (filters: TransactionFilters) =>
+    apiFetch<{ data: TransactionRow[]; pagination: Pagination }>("/transactions", {
+        query: { ...filters },
+    });
+export const getTransaction = (id: string) =>
+    apiFetch<{ data: TransactionDetail }>(`/transactions/${encodeURIComponent(id)}`);
+export const getProducts = (filters: ProductFilters = {}) =>
+    apiFetch<{ data: PortalProduct[] }>("/products", { query: { ...filters } });
+export const getPlanograms = () =>
+    apiFetch<{ data: PlanogramSummary[] }>("/planograms");
+export const getPlanogram = (id: string) =>
+    apiFetch<{ data: PlanogramDetail }>(`/planograms/${encodeURIComponent(id)}`);
+
+// ── Escritura (el backend deduce el retailer del token y valida todo)
+
+/** Alta de producto: multipart con name, ean, category, sku?, enabled y image? */
+export const createProduct = (form: FormData) =>
+    apiFetch<{ data: { id: string; name: string } }>("/products", { method: "POST", body: form });
+
+export const updateProduct = (id: string, form: FormData) =>
+    apiFetch<{ data: { id: string; name: string } }>(`/products/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: form,
+    });
+
+export const createPlanogram = (payload: { name: string; description?: string }) =>
+    apiFetch<{ data: { id: string; name: string } }>("/planograms", {
+        method: "POST",
+        body: JSON.stringify(payload),
+    });
+
+export const updatePlanogram = (id: string, payload: PlanogramPayload) =>
+    apiFetch<{ data: { id: string; name: string } }>(`/planograms/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+    });
+
+export const updateDevice = (id: string, payload: DevicePayload) =>
+    apiFetch<{ data: { id: string; name: string } }>(`/devices/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+    });
