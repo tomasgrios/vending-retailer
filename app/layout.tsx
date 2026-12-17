@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
 import { SessionProvider } from "next-auth/react";
 
@@ -13,6 +13,13 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
     title: "Vending · Portal de retailers",
+    icons: { icon: "/icon.svg", apple: "/pwa-icon/apple" },
+    appleWebApp: { capable: true, title: "Mi negocio", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+    width: "device-width",
+    initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,10 +1,11 @@
 import Image from "next/image";
-import { Settings, Store } from "lucide-react";
+import { Download, Settings, Store } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getProfile, getTelegram } from "@/services/portalService";
 
 import { PageHeader } from "../components/layout/page-header";
+import { InstallApp } from "./install-app";
 import { TelegramCard } from "./telegram-card";
 import { ThemePicker } from "./theme-picker";
 
@@ -90,6 +91,21 @@ export default async function Page() {
                     </CardHeader>
                     <CardContent>
                         <p className="text-sm font-medium">{dash(p.accessEmail)}</p>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <Download className="size-4 text-primary" />
+                            Instalar en tu celular
+                        </CardTitle>
+                        <CardDescription>
+                            Abrilo como una app, desde el ícono en tu pantalla de inicio.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <InstallApp />
                     </CardContent>
                 </Card>
 
