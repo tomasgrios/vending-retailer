@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
 import { SessionProvider } from "next-auth/react";
 
+import { NoPinchZoom } from "@/components/no-pinch-zoom";
 import { ThemeProvider } from "@/components/providers/theme";
 import { Toaster } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
@@ -26,10 +27,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     return (
         <html
             lang="es-AR"
-            className={cn("h-full antialiased font-sans", inter.variable, geistMono.variable)}
+            className={cn(
+                "h-full antialiased font-sans",
+                // Instalada: sin zoom con dos dedos (el navegador común conserva el zoom)
+                "[@media(display-mode:standalone)]:touch-pan-x [@media(display-mode:standalone)]:touch-pan-y",
+                inter.variable,
+                geistMono.variable,
+            )}
             suppressHydrationWarning
         >
-            <body className="flex min-h-full flex-col">
+            <body className="flex min-h-full touch-manipulation flex-col">
+                <NoPinchZoom />
                 <SessionProvider>
                     <ThemeProvider
                         attribute="class"
