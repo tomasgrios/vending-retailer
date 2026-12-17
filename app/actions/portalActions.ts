@@ -12,18 +12,12 @@ import {
     updatePlanogram as updatePlanogramApi,
     updateProduct as updateProductApi,
     uploadRefillImage as uploadRefillImageApi,
-    createTelegramLink,
     getPush,
     savePushPreferences,
     subscribePush,
     testPush,
     unsubscribePush,
     type PushStatus,
-    getTelegram,
-    saveTelegram,
-    testTelegram,
-    unlinkTelegram,
-    type TelegramStatus,
     type DevicePayload,
     type PlanogramPayload,
     type SeriesRange,
@@ -49,31 +43,6 @@ export async function getSeries(range: SeriesRange) {
     return result.success
         ? { success: true as const, data: result.data.data }
         : result;
-}
-
-type TelegramRequest =
-    | { type: "status" | "link" | "test" | "unlink" }
-    | { type: "preferences"; preferences: TelegramStatus };
-
-export async function telegramAction(request: TelegramRequest) {
-    const result = await run(
-        (): Promise<{ data: TelegramStatus | { url: string } }> => {
-            switch (request.type) {
-                case "link":
-                    return createTelegramLink();
-                case "preferences":
-                    return saveTelegram(request.preferences);
-                case "test":
-                    return testTelegram();
-                case "unlink":
-                    return unlinkTelegram();
-                default:
-                    return getTelegram();
-            }
-        },
-        "No pudimos hablar con Telegram. Probá de nuevo.",
-    );
-    return result.success ? { success: true as const, data: result.data.data } : result;
 }
 
 type PushRequest =

@@ -176,8 +176,7 @@ export function PushCard() {
                     </div>
                 ) : support === "unsupported" ? (
                     <p className="text-sm text-muted-foreground">
-                        Este navegador no permite notificaciones. Probá desde Chrome en el celular, o
-                        usá los avisos por Telegram.
+                        Este navegador no permite notificaciones. Probá desde Chrome en el celular.
                     </p>
                 ) : support === "checking" || !ready ? (
                     <p className="text-sm text-muted-foreground">Revisando…</p>

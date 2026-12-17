@@ -2,18 +2,17 @@ import Image from "next/image";
 import { Download, Settings, Store } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getProfile, getTelegram } from "@/services/portalService";
+import { getProfile } from "@/services/portalService";
 
 import { PageHeader } from "../components/layout/page-header";
 import { InstallApp } from "./install-app";
 import { PushCard } from "./push-card";
-import { TelegramCard } from "./telegram-card";
 import { ThemePicker } from "./theme-picker";
 
 const dash = (value: string | null) => value || "—";
 
 export default async function Page() {
-    const [{ data: p }, telegram] = await Promise.all([getProfile(), getTelegram()]);
+    const { data: p } = await getProfile();
 
     const rows: [string, string][] = [
         ["Dirección", dash(p.address)],
@@ -80,7 +79,6 @@ export default async function Page() {
                 </Card>
 
                     <PushCard />
-                    <TelegramCard initial={telegram.data} />
                 </div>
 
                 <div className="space-y-4">

@@ -245,27 +245,6 @@ export const uploadRefillImage = (deviceId: string, formData: FormData) =>
         { method: "POST", body: formData },
     );
 
-export interface TelegramStatus {
-    available: boolean;
-    linked: boolean;
-    sales: boolean;
-    offline: boolean;
-    weekly: boolean;
-}
-
-export const getTelegram = () => apiFetch<{ data: TelegramStatus }>("/telegram");
-export const createTelegramLink = () =>
-    apiFetch<{ data: { url: string } }>("/telegram/link", { method: "POST" });
-export const saveTelegram = (preferences: TelegramStatus) =>
-    apiFetch<{ data: TelegramStatus }>("/telegram", {
-        method: "PATCH",
-        body: JSON.stringify(preferences),
-    });
-export const unlinkTelegram = () =>
-    apiFetch<{ data: TelegramStatus }>("/telegram/unlink", { method: "POST" });
-export const testTelegram = () =>
-    apiFetch<{ data: TelegramStatus }>("/telegram/test", { method: "POST" });
-
 export interface PushStatus {
     available: boolean;
     /** Clave pública VAPID para suscribir el navegador */
