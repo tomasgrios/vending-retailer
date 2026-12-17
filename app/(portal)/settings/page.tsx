@@ -6,6 +6,7 @@ import { getProfile, getTelegram } from "@/services/portalService";
 
 import { PageHeader } from "../components/layout/page-header";
 import { InstallApp } from "./install-app";
+import { PushCard } from "./push-card";
 import { TelegramCard } from "./telegram-card";
 import { ThemePicker } from "./theme-picker";
 
@@ -78,6 +79,7 @@ export default async function Page() {
                     </CardContent>
                 </Card>
 
+                    <PushCard />
                     <TelegramCard initial={telegram.data} />
                 </div>
 

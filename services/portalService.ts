@@ -266,6 +266,43 @@ export const unlinkTelegram = () =>
 export const testTelegram = () =>
     apiFetch<{ data: TelegramStatus }>("/telegram/test", { method: "POST" });
 
+export interface PushStatus {
+    available: boolean;
+    /** Clave pública VAPID para suscribir el navegador */
+    publicKey: string | null;
+    /** Si ESTE dispositivo ya está suscripto */
+    subscribed: boolean;
+    sales: boolean;
+    offline: boolean;
+    weekly: boolean;
+}
+
+export const getPush = (endpoint?: string) =>
+    apiFetch<{ data: PushStatus }>("/push", { query: { endpoint } });
+export const subscribePush = (subscription: unknown) =>
+    apiFetch<{ data: PushStatus }>("/push/subscribe", {
+        method: "POST",
+        body: JSON.stringify({ subscription }),
+    });
+export const unsubscribePush = (endpoint: string) =>
+    apiFetch<{ data: PushStatus }>("/push/unsubscribe", {
+        method: "POST",
+        body: JSON.stringify({ endpoint }),
+    });
+export const savePushPreferences = (
+    endpoint: string,
+    preferences: Pick<PushStatus, "sales" | "offline" | "weekly">,
+) =>
+    apiFetch<{ data: PushStatus }>("/push", {
+        method: "PATCH",
+        body: JSON.stringify({ endpoint, ...preferences }),
+    });
+export const testPush = (endpoint: string) =>
+    apiFetch<{ data: { sent: boolean } }>("/push/test", {
+        method: "POST",
+        body: JSON.stringify({ endpoint }),
+    });
+
 export const getDevices = () => apiFetch<{ data: DeviceSummary[] }>("/devices");
 export const getDevice = (id: string) =>
     apiFetch<{ data: DeviceDetail }>(`/devices/${encodeURIComponent(id)}`);

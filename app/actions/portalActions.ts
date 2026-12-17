@@ -13,6 +13,12 @@ import {
     updateProduct as updateProductApi,
     uploadRefillImage as uploadRefillImageApi,
     createTelegramLink,
+    getPush,
+    savePushPreferences,
+    subscribePush,
+    testPush,
+    unsubscribePush,
+    type PushStatus,
     getTelegram,
     saveTelegram,
     testTelegram,
@@ -66,6 +72,34 @@ export async function telegramAction(request: TelegramRequest) {
             }
         },
         "No pudimos hablar con Telegram. Probá de nuevo.",
+    );
+    return result.success ? { success: true as const, data: result.data.data } : result;
+}
+
+type PushRequest =
+    | { type: "status"; endpoint?: string }
+    | { type: "subscribe"; subscription: unknown }
+    | { type: "unsubscribe" | "test"; endpoint: string }
+    | { type: "preferences"; endpoint: string; preferences: Pick<PushStatus, "sales" | "offline" | "weekly"> };
+
+/** Notificaciones push de este dispositivo (el endpoint lo identifica). */
+export async function pushAction(request: PushRequest) {
+    const result = await run(
+        (): Promise<{ data: PushStatus | { sent: boolean } }> => {
+            switch (request.type) {
+                case "subscribe":
+                    return subscribePush(request.subscription);
+                case "unsubscribe":
+                    return unsubscribePush(request.endpoint);
+                case "preferences":
+                    return savePushPreferences(request.endpoint, request.preferences);
+                case "test":
+                    return testPush(request.endpoint);
+                default:
+                    return getPush(request.endpoint);
+            }
+        },
+        "No pudimos activar los avisos. Probá de nuevo.",
     );
     return result.success ? { success: true as const, data: result.data.data } : result;
 }

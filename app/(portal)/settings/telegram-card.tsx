@@ -93,7 +93,7 @@ export function TelegramCard({ initial }: { initial: TelegramStatus }) {
         <Card>
             <CardHeader>
                 <CardTitle className="flex flex-wrap items-center gap-2">
-                    Avisos en tu celular
+                    Avisos por Telegram
                     {status.linked && (
                         <Badge variant="outline" className={TONES.success.badge}>
                             Conectado
