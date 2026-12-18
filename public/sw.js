@@ -16,6 +16,8 @@ self.addEventListener("push", (event) => {
         self.registration.showNotification(data.title || "Vending", {
             body: data.body || "",
             icon: "/pwa-icon/192",
+            // Ícono de la barra de estado (Android): sin esto se ve una campana genérica
+            badge: "/badge.png",
             // Misma etiqueta = reemplaza a la anterior (no se acumulan avisos repetidos)
             tag: data.tag,
             // Solo rutas del propio portal
