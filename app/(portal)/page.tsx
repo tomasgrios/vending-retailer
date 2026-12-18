@@ -13,21 +13,6 @@ import { RecentSales } from "./components/overview/RecentSales";
 import { SalesChart } from "./components/overview/SalesChart";
 import { PageHeader } from "./components/layout/page-header";
 
-const greeting = () => {
-    // Hora de Argentina, para que el saludo coincida con el día del comercio
-    const hour = Number(
-        new Intl.DateTimeFormat("es-AR", {
-            hour: "numeric",
-            hour12: false,
-            timeZone: "America/Argentina/Buenos_Aires",
-        }).format(new Date()),
-    );
-    if (hour < 6) return "¡Buenas noches";
-    if (hour < 13) return "¡Buen día";
-    if (hour < 20) return "¡Buenas tardes";
-    return "¡Buenas noches";
-};
-
 export default async function Home() {
     const [session, overview, series] = await Promise.all([
         auth(),
@@ -41,7 +26,7 @@ export default async function Home() {
         <div className="space-y-6 sm:space-y-8">
             <PageHeader
                 icon={Sparkles}
-                title={`${greeting()}${name ? `, ${name}` : ""}!`}
+                title={name ?? "Resumen"}
                 description="Así viene tu negocio hoy."
             />
 

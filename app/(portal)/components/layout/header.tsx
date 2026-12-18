@@ -13,6 +13,8 @@ import { UserMenu } from "./user-menu";
 const SECTIONS: Record<string, string> = {
     vendings: "Tus máquinas",
     sales: "Ventas",
+    map: "Mapa",
+    restock: "Reposición",
     products: "Productos",
     planograms: "Planogramas",
     settings: "Configuración",

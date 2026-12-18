@@ -1,5 +1,6 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Boxes, ChevronRight } from "lucide-react";
+import { MapPinned, Boxes, ChevronRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -30,6 +31,14 @@ export default async function Page() {
                     total === 0
                         ? "Acá vas a ver todas tus máquinas expendedoras."
                         : `${total} ${total === 1 ? "máquina" : "máquinas"} · ${online} funcionando ahora`
+                }
+                action={
+                    total > 0 && (
+                        <Button variant="outline" nativeButton={false} render={<Link href="/map" />}>
+                            <MapPinned />
+                            Ver mapa
+                        </Button>
+                    )
                 }
             />
 

@@ -96,6 +96,8 @@ export interface Series {
 export interface DeviceSummary {
     id: string;
     name: string;
+    latitude: number | null;
+    longitude: number | null;
     description: string | null;
     status: DeviceStatus;
     lastHeartbeat: string | null;

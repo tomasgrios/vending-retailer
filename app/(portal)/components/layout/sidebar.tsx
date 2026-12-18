@@ -7,11 +7,13 @@ import { usePathname } from "next/navigation";
 import {
     Boxes,
     ChartNoAxesCombined,
+    ChevronLeft,
+    ChevronRight,
     LayoutGrid,
+    MapPinned,
     Package,
-    PanelLeftClose,
-    PanelLeftOpen,
     Receipt,
+    Route,
     Settings,
     Store,
     type LucideIcon,
@@ -46,6 +48,8 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
         items: [
             { title: "Tus máquinas", href: "/vendings", icon: Boxes },
             { title: "Ventas", href: "/sales", icon: Receipt },
+            { title: "Mapa", href: "/map", icon: MapPinned },
+            { title: "Reposición", href: "/restock", icon: Route },
         ],
     },
     {
@@ -84,7 +88,16 @@ export function AppSidebar({
         href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 
     return (
-        <Sidebar {...props}>
+        <Sidebar {...props} className="z-40">
+            <button
+                type="button"
+                onClick={toggleSidebar}
+                aria-label={collapsed ? "Mostrar menú" : "Achicar menú"}
+                title={collapsed ? "Mostrar menú" : "Achicar menú"}
+                className="absolute top-10 -right-1.5 z-50 hidden size-7 cursor-pointer items-center justify-center rounded-full border border-sidebar-border bg-card text-muted-foreground shadow-md transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground md:flex"
+            >
+                {collapsed ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}
+            </button>
             <SidebarHeader className="p-3 group-data-[collapsible=icon]:px-2">
                 {/* El portal está centrado en UN retailer: su marca encabeza todo */}
                 <Link
@@ -155,17 +168,6 @@ export function AppSidebar({
                         >
                             <Settings />
                             <span>Configuración</span>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton
-                            size="lg"
-                            className={ITEM_CLASS}
-                            onClick={toggleSidebar}
-                            tooltip={collapsed ? "Mostrar menú" : "Achicar menú"}
-                        >
-                            {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
-                            <span>Achicar menú</span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
