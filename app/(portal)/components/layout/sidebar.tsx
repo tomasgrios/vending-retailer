@@ -12,6 +12,7 @@ import {
     ClipboardCheck,
     LayoutGrid,
     MapPinned,
+    MessageSquareHeart,
     Package,
     Receipt,
     Route,
@@ -52,6 +53,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
             { title: "Mapa", href: "/map", icon: MapPinned },
             { title: "Reposición", href: "/restock", icon: Route },
             { title: "Repositores", href: "/stockers", icon: ClipboardCheck },
+            { title: "Opiniones", href: "/feedback", icon: MessageSquareHeart },
         ],
     },
     {

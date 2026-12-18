@@ -42,6 +42,9 @@ export default async function Page() {
                             <Button variant="outline" nativeButton={false} render={<Link href="/stockers" />}>
                                 Repositores
                             </Button>
+                            <Button variant="outline" nativeButton={false} render={<Link href="/feedback" />}>
+                                Opiniones
+                            </Button>
                         </div>
                     )
                 }
@@ -88,6 +91,14 @@ export default async function Page() {
                                         <div className="flex flex-1 flex-col gap-3 p-4">
                                             <div className="min-w-0">
                                                 <p className="truncate font-semibold">{d.name}</p>
+                                                {/* Con pocas respuestas no se muestra promedio: una sola mala lo hundiría */}
+                                                {d.opinion && (
+                                                    <p className="text-xs font-medium text-primary">
+                                                        {d.opinion.count < 3
+                                                            ? "Pocas opiniones"
+                                                            : `★ ${d.opinion.rating.toLocaleString("es-AR", { maximumFractionDigits: 1 })} (${d.opinion.count})`}
+                                                    </p>
+                                                )}
                                                 <p className="truncate text-xs text-muted-foreground">
                                                     {d.refillImage
                                                         ? `Repuesta ${timeAgo(d.refillImage.uploadedAt)}`

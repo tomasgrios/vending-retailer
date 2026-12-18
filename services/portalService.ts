@@ -94,6 +94,8 @@ export interface Series {
 }
 
 export interface DeviceSummary {
+    /** Estrellas de los últimos 90 días; null = sin opiniones */
+    opinion: { rating: number; count: number } | null;
     id: string;
     name: string;
     latitude: number | null;
