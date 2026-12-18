@@ -34,10 +34,15 @@ export default async function Page() {
                 }
                 action={
                     total > 0 && (
-                        <Button variant="outline" nativeButton={false} render={<Link href="/map" />}>
-                            <MapPinned />
-                            Ver mapa
-                        </Button>
+                        <div className="flex gap-2 *:flex-1">
+                            <Button variant="outline" nativeButton={false} render={<Link href="/map" />}>
+                                <MapPinned />
+                                Ver mapa
+                            </Button>
+                            <Button variant="outline" nativeButton={false} render={<Link href="/stockers" />}>
+                                Repositores
+                            </Button>
+                        </div>
                     )
                 }
             />

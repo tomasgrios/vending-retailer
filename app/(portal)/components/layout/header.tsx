@@ -15,6 +15,7 @@ const SECTIONS: Record<string, string> = {
     sales: "Ventas",
     map: "Mapa",
     restock: "Reposición",
+    stockers: "Repositores",
     products: "Productos",
     planograms: "Planogramas",
     settings: "Configuración",

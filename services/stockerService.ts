@@ -1,0 +1,56 @@
+import { apiFetch } from "./apiClient";
+
+/* Repositores: lo que usa el comercio para administrarlos y lo que ve el repositor. */
+
+export interface Stocker {
+    id: string;
+    name: string;
+    email: string;
+    enabled: boolean;
+    deviceIds: string[];
+    lastLoginAt: string | null;
+}
+
+export interface Visit {
+    id: string;
+    device: string | null;
+    stocker: string | null;
+    startedAt: string;
+    finishedAt: string | null;
+    opens: number;
+    note: string | null;
+    photo: { url: string } | null;
+}
+
+export interface StockDevice {
+    id: string;
+    name: string;
+    description: string | null;
+    online: boolean;
+    maintenance: boolean;
+    latitude: number | null;
+    longitude: number | null;
+}
+
+export interface StockDeviceDetail extends StockDevice {
+    planogram: { name: string; products: { id: string; name: string; imageUrl: string | null }[] } | null;
+    photo: { url: string; uploadedAt: string } | null;
+    visit: { id: string; startedAt: string; opens: number } | null;
+    asked: { missing: string[]; wished: string[] };
+}
+
+export const getStockers = () => apiFetch<{ data: Stocker[] }>("/stockers");
+export const getVisits = () => apiFetch<{ data: Visit[] }>("/restock-visits");
+export const createStocker = (input: { name: string; email: string; deviceIds: string[] }) =>
+    apiFetch("/stockers", { method: "POST", body: JSON.stringify(input) });
+export const updateStocker = (id: string, input: { enabled?: boolean; deviceIds?: string[] }) =>
+    apiFetch(`/stockers/${id}`, { method: "PATCH", body: JSON.stringify(input) });
+
+export const getStockHome = () =>
+    apiFetch<{ data: { name: string; devices: (StockDevice & { lastVisitAt: string | null })[] } }>("/stocker/home");
+export const getStockDevice = (id: string) => apiFetch<{ data: StockDeviceDetail }>(`/stocker/devices/${id}`);
+export const openDevice = (id: string, code: string) =>
+    apiFetch(`/stocker/devices/${id}/open`, { method: "POST", body: JSON.stringify({ code }) });
+export const finishVisit = (id: string, form: FormData) => apiFetch(`/stocker/visits/${id}/finish`, { method: "POST", body: form });
+export const reportProblem = (id: string, input: { kind: string; description: string }) =>
+    apiFetch(`/stocker/devices/${id}/report`, { method: "POST", body: JSON.stringify(input) });

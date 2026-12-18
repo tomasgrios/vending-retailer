@@ -9,6 +9,7 @@ import {
     ChartNoAxesCombined,
     ChevronLeft,
     ChevronRight,
+    ClipboardCheck,
     LayoutGrid,
     MapPinned,
     Package,
@@ -50,6 +51,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
             { title: "Ventas", href: "/sales", icon: Receipt },
             { title: "Mapa", href: "/map", icon: MapPinned },
             { title: "Reposición", href: "/restock", icon: Route },
+            { title: "Repositores", href: "/stockers", icon: ClipboardCheck },
         ],
     },
     {

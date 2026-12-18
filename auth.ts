@@ -67,6 +67,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 token.retailerId = user.portal.id;
                 token.retailerName = user.portal.name;
                 token.retailerLogo = user.portal.logoUrl;
+                token.retailerRole = user.portal.role;
             }
             return token;
         },
@@ -76,6 +77,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 id: token.retailerId ?? "",
                 name: token.retailerName ?? "",
                 logoUrl: token.retailerLogo ?? null,
+                role: token.retailerRole,
             };
             return session;
         },
@@ -83,7 +85,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         authorized({ auth, request: { nextUrl } }) {
             // /login siempre es accesible (muestra errores como sesión vencida)
             if (nextUrl.pathname === "/login") return true;
-            return Boolean(auth?.user);
+            if (!auth?.user) return false;
+            // Cada uno a lo suyo (el backend igual rechaza el token del otro)
+            const stocker = auth.retailer?.role === "stocker";
+            const inStock = nextUrl.pathname === "/stock" || nextUrl.pathname.startsWith("/stock/");
+            if (stocker !== inStock) return Response.redirect(new URL(stocker ? "/stock" : "/", nextUrl));
+            return true;
         },
     },
 });
