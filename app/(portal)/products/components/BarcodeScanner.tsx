@@ -4,22 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Keyboard, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-
-// BarcodeDetector todavía no está en los tipos de TypeScript
-interface DetectedBarcode {
-    rawValue: string;
-}
-interface BarcodeDetectorLike {
-    detect(source: CanvasImageSource): Promise<DetectedBarcode[]>;
-}
-type BarcodeDetectorCtor = new (options?: { formats?: string[] }) => BarcodeDetectorLike;
-
-const FORMATS = ["ean_13", "ean_8", "upc_a", "upc_e"];
-
-function getDetectorCtor(): BarcodeDetectorCtor | null {
-    if (typeof window === "undefined") return null;
-    return (window as unknown as { BarcodeDetector?: BarcodeDetectorCtor }).BarcodeDetector ?? null;
-}
+import { createBarcodeReader } from "@/lib/barcode";
 
 interface BarcodeScannerProps {
     onDetect: (code: string) => void;
@@ -29,15 +14,9 @@ interface BarcodeScannerProps {
 /** Abre la cámara trasera y lee el código de barras apenas lo enfocás. */
 export function BarcodeScanner({ onDetect, onClose }: BarcodeScannerProps) {
     const videoRef = useRef<HTMLVideoElement>(null);
-    // Se monta recién al tocar "Escanear", ya en el navegador
-    const [supported] = useState(() => getDetectorCtor() !== null);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        const Ctor = getDetectorCtor();
-        if (!Ctor) return;
-        const Detector: BarcodeDetectorCtor = Ctor;
-
         let stream: MediaStream | null = null;
         let timer: ReturnType<typeof setTimeout> | undefined;
         let cancelled = false;
@@ -71,7 +50,11 @@ export function BarcodeScanner({ onDetect, onClose }: BarcodeScannerProps) {
             video.srcObject = stream;
             await video.play().catch(() => {});
 
-            const detector = new Detector({ formats: FORMATS });
+            const detector = await createBarcodeReader().catch(() => null);
+            if (!detector) {
+                setError("No se pudo cargar el lector. Probá de nuevo o escribí el número del código.");
+                return;
+            }
             const tick = async () => {
                 if (cancelled) return;
                 try {
@@ -100,9 +83,7 @@ export function BarcodeScanner({ onDetect, onClose }: BarcodeScannerProps) {
         };
     }, [onDetect]);
 
-    const message = !supported
-        ? "Este navegador no puede leer códigos con la cámara. Probá con Chrome en Android, o escribí el número del código a mano."
-        : error;
+    const message = error;
 
     return (
         <div className="overflow-hidden rounded-2xl border bg-card">

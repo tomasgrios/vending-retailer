@@ -22,19 +22,31 @@ const RESULT = {
     timeout: { tone: "danger", text: "Se terminó el tiempo. Cerrá la puerta." },
 } as const;
 
-/** Contador de la apertura en curso. Se monta con key = id de la grabación. */
-export function RestockTimer({ recording }: { recording: Recording }) {
+// Momento en que empezó cada grabación, para que todos los contadores marquen lo mismo
+const starts = new Map<string, number>();
+const startOf = ({ id, elapsedSeconds }: Recording) => {
+    const start = starts.get(id) ?? Date.now() - elapsedSeconds * 1000;
+    starts.set(id, start);
+    return start;
+};
+
+/**
+ * Contador de la apertura en curso. Se monta con key = id de la grabación. La versión compacta va
+ * sobre la cámara de escaneo.
+ */
+export function RestockTimer({ recording, compact = false }: { recording: Recording; compact?: boolean }) {
     const router = useRouter();
     const active = recording.state === "recording";
     const now = useNow(1000);
-    const [start] = useState(() => Date.now() - recording.elapsedSeconds * 1000);
+    const [start] = useState(() => startOf(recording));
 
     // Mientras graba se consulta: al cerrar la puerta el contador desaparece solo
     useEffect(() => {
-        if (!active) return;
+        // La versión compacta convive con la otra, que ya consulta
+        if (!active || compact) return;
         const timer = setInterval(() => router.refresh(), REFRESH_MS);
         return () => clearInterval(timer);
-    }, [active, router]);
+    }, [active, compact, router]);
 
     const elapsed = Math.max(0, Math.floor((now - start) / 1000));
     const result = recording.state === "recording" ? (elapsed >= LIMIT ? RESULT.timeout : null) : RESULT[recording.state];
@@ -46,8 +58,8 @@ export function RestockTimer({ recording }: { recording: Recording }) {
     const late = elapsed >= COUNTDOWN;
     const tone = TONES[late ? "warning" : "info"];
     return (
-        <div role="timer" className={cn("rounded-xl border p-4 text-center", tone.box)}>
-            <p className={cn("text-4xl font-bold tabular-nums", tone.text)}>{clock((late ? LIMIT : COUNTDOWN) - elapsed)}</p>
+        <div role="timer" className={cn("rounded-xl border text-center", compact ? "flex shrink-0 items-center justify-center gap-3 p-2" : "p-4", tone.box)}>
+            <p className={cn("font-bold tabular-nums", compact ? "text-2xl" : "text-4xl", tone.text)}>{clock((late ? LIMIT : COUNTDOWN) - elapsed)}</p>
             <p className={cn("text-sm font-medium", tone.text)}>
                 {late ? "Cerrá la puerta" : recording.opened ? "Reponiendo · cerrá la puerta al terminar" : "Abrí la puerta"}
             </p>

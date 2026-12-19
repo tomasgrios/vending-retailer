@@ -37,6 +37,8 @@ export interface StockDevice {
 export interface StockProduct {
     id: string;
     name: string;
+    ean: string;
+    idealQuantity: number | null;
     imageUrl: string | null;
     /** Stock teórico; null = nunca se cargó */
     quantity: number | null;

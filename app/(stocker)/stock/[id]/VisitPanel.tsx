@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState, useTransition } from "react";
-import { Camera, DoorOpen, Flag, QrCode, X } from "lucide-react";
+import { Camera, DoorOpen, Flag, QrCode, ScanBarcode, X } from "lucide-react";
 
 import { finishVisit, openDevice, reportProblem } from "@/app/actions/stockerActions";
 import { Button } from "@/components/ui/button";
@@ -13,9 +13,11 @@ import { toUploadableJpeg } from "@/lib/image";
 import { cn } from "@/lib/utils";
 import type { Recording, StockProduct } from "@/services/stockerService";
 
-import { LoadList, type Loads } from "./LoadList";
+import { LoadList } from "./LoadList";
 import { QrScanner } from "./QrScanner";
 import { RestockTimer } from "./RestockTimer";
+import { ScanLoader } from "./ScanLoader";
+import { useStoredLoads } from "./useStoredLoads";
 
 const PROBLEMS = [
     { value: "broken", label: "Rota o no abre" },
@@ -34,7 +36,8 @@ export function VisitPanel({
     visit: { id: string; opens: number; recording: Recording | null } | null;
     products: StockProduct[];
 }) {
-    const [loads, setLoads] = useState<Loads>({});
+    const [loads, setLoads] = useStoredLoads(visit?.id);
+    const [scanningProducts, setScanningProducts] = useState(false);
     const [code, setCode] = useState("");
     const [scanning, setScanning] = useState(false);
     const [note, setNote] = useState("");
@@ -132,7 +135,24 @@ export function VisitPanel({
 
                 {visit && (
                     <div className="space-y-3 border-t border-border pt-3">
-                        {products.length > 0 && <LoadList products={products} loads={loads} onChange={setLoads} />}
+                        {products.length > 0 && (
+                            <>
+                                <Button variant="outline" className="h-11 w-full" onClick={() => setScanningProducts(true)}>
+                                    <ScanBarcode />
+                                    Escanear productos
+                                </Button>
+                                <LoadList products={products} loads={loads} onChange={setLoads} />
+                            </>
+                        )}
+                        {scanningProducts && (
+                            <ScanLoader
+                                products={products}
+                                loads={loads}
+                                recording={visit.recording}
+                                onChange={setLoads}
+                                onClose={() => setScanningProducts(false)}
+                            />
+                        )}
                         <p className="text-sm font-medium">Cuando termines, sacá la foto de cómo quedó.</p>
                         <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-border text-sm font-medium">
                             <Camera className="size-4" />
