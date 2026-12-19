@@ -32,3 +32,10 @@ export function percentChange(current: number, previous: number) {
     if (previous === 0) return current === 0 ? 0 : null;
     return ((current - previous) / previous) * 100;
 }
+
+/** Cuánto pasó entre dos momentos, ej. "4 min 20 s". */
+export function formatDuration(from: string, to: string) {
+    const seconds = Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 1000));
+    const minutes = Math.floor(seconds / 60);
+    return minutes === 0 ? `${seconds} s` : `${minutes} min ${seconds % 60} s`;
+}

@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { createBarcodeReader } from "@/lib/barcode";
 import { TONES } from "@/lib/semantic-colors";
+import { scanFeedback } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 import type { Recording, StockProduct } from "@/services/stockerService";
 
@@ -46,6 +47,12 @@ export function ScanLoader({
     const product = scanned ? products.find((p) => sameCode(p.ean, scanned)) : undefined;
     const loaded = product ? (loads[product.id] ?? 0) : 0;
     const total = Object.values(loads).reduce((sum, n) => sum + n, 0);
+
+    // Suena y vibra según si el producto va en esta máquina
+    const found = Boolean(product);
+    useEffect(() => {
+        if (scanned) scanFeedback(found);
+    }, [scanned, found]);
 
     // La cámara queda abierta mientras esté esta pantalla
     useEffect(() => {
@@ -89,7 +96,6 @@ export function ScanLoader({
                             last.current = { code, seenAt: Date.now() };
                             if (!repeated && !paused.current) {
                                 paused.current = true;
-                                navigator.vibrate?.(60);
                                 setScanned(code);
                             }
                         }
@@ -129,7 +135,7 @@ export function ScanLoader({
 
     return (
         <div className="fixed inset-0 z-50 flex h-dvh flex-col gap-3 overflow-y-auto bg-background p-4">
-            {recording && <RestockTimer key={recording.id} recording={recording} compact />}
+            {recording && <RestockTimer recording={recording} compact />}
 
             <div className="relative min-h-48 flex-1 overflow-hidden rounded-2xl bg-foreground/90">
                 <video ref={videoRef} playsInline muted className="absolute inset-0 size-full object-cover" />

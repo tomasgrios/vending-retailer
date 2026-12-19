@@ -20,6 +20,7 @@ const MESSAGES: Record<string, string> = {
     DEVICE_DISABLED: "La máquina está deshabilitada.",
     DEVICE_MAINTENANCE: "La máquina está en actualización.",
     DEVICE_UNREACHABLE: "No pudimos comunicarnos con la máquina.",
+    DOOR_OPEN: "La puerta sigue abierta. Cerrala y probá de nuevo en unos segundos.",
     PHOTO_REQUIRED: "Sacá la foto de cómo quedó.",
 };
 

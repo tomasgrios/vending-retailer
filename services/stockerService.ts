@@ -48,8 +48,9 @@ export interface StockProduct {
 /** Última apertura de la visita en curso */
 export interface Recording {
     id: string;
-    elapsedSeconds: number;
-    opened: boolean;
+    /** Segundos desde que se abrió la puerta; null = todavía no se abrió */
+    openedSeconds: number | null;
+    doorClosed: boolean;
     state: "recording" | "closed" | "not_opened" | "failed" | "timeout";
 }
 

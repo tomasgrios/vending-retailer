@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { toUploadableJpeg } from "@/lib/image";
+import { unlockAudio } from "@/lib/sounds";
+import { TONES } from "@/lib/semantic-colors";
 import { cn } from "@/lib/utils";
 import type { Recording, StockProduct } from "@/services/stockerService";
 
@@ -46,6 +48,7 @@ export function VisitPanel({
     const [kind, setKind] = useState("");
     const [description, setDescription] = useState("");
     const [pending, startTransition] = useTransition();
+    const doorOpen = visit?.recording?.doorClosed === false;
 
     const run = (call: () => Promise<{ success: boolean; error?: string }>, done: string, after?: () => void) =>
         startTransition(async () => {
@@ -110,7 +113,7 @@ export function VisitPanel({
                 <p className="text-sm text-muted-foreground">
                     Escaneá el QR pegado en la máquina y abrí enseguida. La apertura queda grabada y la máquina no vende hasta que termines.
                 </p>
-                {visit?.recording && <RestockTimer key={visit.recording.id} recording={visit.recording} />}
+                {visit?.recording && <RestockTimer recording={visit.recording} />}
                 {scanning ? (
                     <div className="space-y-2">
                         <QrScanner onCode={scanned} onUnavailable={noCamera} />
@@ -120,7 +123,10 @@ export function VisitPanel({
                         </Button>
                     </div>
                 ) : (
-                    <Button className="h-11 w-full" disabled={pending} onClick={() => setScanning(true)}>
+                    <Button className="h-11 w-full" disabled={pending} onClick={() => {
+                        unlockAudio();
+                        setScanning(true);
+                    }}>
                         <QrCode />
                         {visit ? "Escanear para abrir de nuevo" : "Escanear QR y abrir"}
                     </Button>
@@ -137,7 +143,10 @@ export function VisitPanel({
                     <div className="space-y-3 border-t border-border pt-3">
                         {products.length > 0 && (
                             <>
-                                <Button variant="outline" className="h-11 w-full" onClick={() => setScanningProducts(true)}>
+                                <Button variant="outline" className="h-11 w-full" onClick={() => {
+                                    unlockAudio();
+                                    setScanningProducts(true);
+                                }}>
                                     <ScanBarcode />
                                     Escanear productos
                                 </Button>
@@ -160,7 +169,12 @@ export function VisitPanel({
                             <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
                         </label>
                         <Textarea className="resize-none" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nota para el comercio (opcional)" />
-                        <Button className="w-full" disabled={pending || !photo} onClick={finish}>
+                        {doorOpen && (
+                            <p className={cn("rounded-xl border p-3 text-sm font-medium", TONES.danger.box, TONES.danger.text)}>
+                                La puerta sigue abierta. Cerrala para poder terminar.
+                            </p>
+                        )}
+                        <Button className="w-full" disabled={pending || !photo || doorOpen} onClick={finish}>
                             Terminar reposición
                         </Button>
                     </div>

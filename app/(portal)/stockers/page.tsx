@@ -1,7 +1,7 @@
 import { ClipboardCheck } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatDuration } from "@/lib/format";
 import { getDevices } from "@/services/portalService";
 import { getStockers, getVisits } from "@/services/stockerService";
 
@@ -39,7 +39,7 @@ export default async function Page() {
                                     <p className="text-xs text-muted-foreground">
                                         {formatDateTime(v.startedAt)} · {v.opens === 1 ? "1 apertura" : `${v.opens} aperturas`}
                                         {v.units > 0 && ` · cargó ${v.units} u.`}
-                                        {!v.finishedAt && " · sin terminar"}
+                                        {v.finishedAt ? ` · duró ${formatDuration(v.startedAt, v.finishedAt)}` : " · sin terminar"}
                                     </p>
                                     {v.note && <p className="whitespace-pre-wrap text-muted-foreground">{v.note}</p>}
                                 </div>

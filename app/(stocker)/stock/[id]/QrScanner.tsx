@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import jsQR from "jsqr";
 
 import { parseMachineCode } from "@/lib/machine-code";
+import { scanFeedback } from "@/lib/sounds";
 
 const SCAN_INTERVAL_MS = 150;
 // Achicar el cuadro hace la lectura mucho más rápida
@@ -34,7 +35,7 @@ export function QrScanner({ onCode, onUnavailable }: { onCode: (code: string) =>
                 if (text) {
                     const code = parseMachineCode(text);
                     if (code) {
-                        navigator.vibrate?.(60);
+                        scanFeedback(true);
                         onCode(code);
                         return;
                     }
