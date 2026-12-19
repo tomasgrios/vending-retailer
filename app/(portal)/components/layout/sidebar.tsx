@@ -16,9 +16,7 @@ import {
     Package,
     Receipt,
     Route,
-    Settings,
-    Store,
-    type LucideIcon,
+    Settings,    type LucideIcon,
 } from "lucide-react";
 
 import {
@@ -120,8 +118,9 @@ export function AppSidebar({
                             className="size-11 shrink-0 rounded-xl border bg-background object-cover shadow-xs"
                         />
                     ) : (
-                        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/25">
-                            <Store className="size-5" />
+                        // Sin logo cargado: su inicial
+                        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-semibold text-primary-foreground uppercase shadow-md shadow-primary/25">
+                            {retailer.name.trim().charAt(0)}
                         </div>
                     )}
                     <div className="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">

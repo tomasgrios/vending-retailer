@@ -17,8 +17,8 @@ const STYLES = {
     light: "https://tiles.openfreemap.org/styles/positron",
     dark: "https://tiles.openfreemap.org/styles/dark",
 };
-// El motor del mapa no entiende variables CSS en oklch: violeta de la marca en hex
-const ROUTE_COLOR = "#7d72f9";
+// El motor del mapa no entiende variables CSS en oklch: el azul del portal en hex
+const ROUTE_COLOR = "#1c73c4";
 
 export interface MapPoint {
     id: string;

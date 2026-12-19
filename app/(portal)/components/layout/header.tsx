@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ChevronLeft, Store } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
@@ -85,8 +85,8 @@ export function Header({
                             className="size-9 rounded-xl border bg-background object-cover"
                         />
                     ) : (
-                        <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                            <Store className="size-4.5" />
+                        <span className="flex size-9 items-center justify-center rounded-xl bg-primary font-semibold text-primary-foreground uppercase">
+                            {retailer.name.trim().charAt(0)}
                         </span>
                     )}
                 </Link>

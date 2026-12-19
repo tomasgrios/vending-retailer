@@ -1,7 +1,9 @@
 import { Suspense } from "react";
+import { unstable_rethrow } from "next/navigation";
 
 import { auth } from "@/auth";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { getProfile } from "@/services/portalService";
 
 import { Header } from "./components/layout/header";
 import { MobileNav } from "./components/layout/mobile-nav";
@@ -10,7 +12,14 @@ import { AppSidebar } from "./components/layout/sidebar";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
     const session = await auth();
-    const retailer = session?.retailer ?? { id: "", name: "Mi comercio", logoUrl: null };
+    const profile = await getProfile()
+        .then((r) => r.data)
+        .catch((error) => {
+            // La redirección por sesión vencida sigue su curso
+            unstable_rethrow(error);
+            return null;
+        });
+    const retailer = profile ?? session?.retailer ?? { id: "", name: "Mi comercio", logoUrl: null };
 
     return (
         <SidebarProvider
