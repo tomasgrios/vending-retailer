@@ -329,6 +329,9 @@ export const getAccess = () => apiFetch<{ data: PortalAccess }>("/admins");
 export const addAdmin = (input: { name: string; email: string }) => apiFetch("/admins", { method: "POST", body: JSON.stringify(input) });
 export const removeAdmin = (id: string) => apiFetch(`/admins/${id}`, { method: "DELETE" });
 
+export const fetchRemoteImage = (url: string) =>
+    apiFetch<{ data: { type: string; base64: string } }>("/images/fetch", { method: "POST", body: JSON.stringify({ url }) });
+
 export const getDevices = () => apiFetch<{ data: DeviceSummary[] }>("/devices");
 export const getDevice = (id: string) =>
     apiFetch<{ data: DeviceDetail }>(`/devices/${encodeURIComponent(id)}`);

@@ -10,6 +10,7 @@ import {
     getSeries as getSeriesFromApi,
     updateDevice as updateDeviceApi,
     saveStock,
+    fetchRemoteImage,
     updatePlanogram as updatePlanogramApi,
     updateProduct as updateProductApi,
     uploadRefillImage as uploadRefillImageApi,
@@ -112,6 +113,12 @@ export async function updatePlanogram(id: string, payload: PlanogramPayload) {
         revalidatePath("/vendings", "layout");
     }
     return result.success ? { success: true as const, data: result.data.data } : result;
+}
+
+/** Baja una foto arrastrada desde la web; null si el enlace no sirve. */
+export async function downloadImage(url: string) {
+    const result = await run(() => fetchRemoteImage(url), "No pudimos bajar la imagen.");
+    return result.success ? result.data.data : null;
 }
 
 export async function updateStock(deviceId: string, items: Parameters<typeof saveStock>[1]) {

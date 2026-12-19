@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Camera, CloudUpload, Image as ImageIcon, Loader2, ScanBarcode, Search, X } from "lucide-react";
+import { Camera, CloudUpload, ExternalLink, Image as ImageIcon, Loader2, ScanBarcode, Search, X } from "lucide-react";
 
 import { lookupBarcode } from "@/app/actions/barcodeActions";
-import { createProduct, updateProduct } from "@/app/actions/portalActions";
+import { createProduct, downloadImage, updateProduct } from "@/app/actions/portalActions";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -26,6 +26,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
+import { googleImagesUrl, readTransfer, toImageFile } from "@/lib/dropped-image";
 import { toUploadableJpeg } from "@/lib/image";
 import { PRODUCT_CATEGORIES, categoryMeta } from "@/lib/product-categories";
 import { cn } from "@/lib/utils";
@@ -87,14 +88,16 @@ function ProductFormBody({
     // Valida y aplica un archivo: de la galería, de la cámara o arrastrado.
     // Una foto del celular pesa varios MB: se achica sola para entrar en el límite.
     async function applyFile(file: File) {
-        if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-            setImageError("La imagen debe ser PNG, JPEG, WebP o SVG.");
+        const allowed = ALLOWED_IMAGE_TYPES.includes(file.type);
+        if (!allowed && !file.type.startsWith("image/")) {
+            setImageError("El archivo tiene que ser una imagen.");
             return;
         }
 
         let ready = file;
         const isSvg = file.type === "image/svg+xml";
-        if (file.size > MAX_IMAGE_BYTES) {
+        // Otros formatos de la web (AVIF, GIF) se convierten a JPEG
+        if (file.size > MAX_IMAGE_BYTES || !allowed) {
             if (isSvg) {
                 setImageError("El SVG debe pesar menos de 2 MB.");
                 return;
@@ -124,12 +127,29 @@ function ProductFormBody({
         e.target.value = ""; // permite volver a elegir el mismo archivo
     }
 
-    function handleDrop(e: React.DragEvent) {
+    async function handleDrop(e: React.DragEvent) {
         e.preventDefault();
         setIsDragging(false);
-        const file = e.dataTransfer.files?.[0];
-        if (file) void applyFile(file);
+        const dropped = readTransfer(e.dataTransfer);
+        if (!dropped.file && dropped.links.length === 0) return;
+        setProcessing(true);
+        const file = await toImageFile(dropped, downloadImage).catch(() => null);
+        setProcessing(false);
+        if (file) await applyFile(file);
+        else setImageError("No pudimos bajar esa imagen. Clic derecho → Copiar imagen, y pegala con Ctrl+V.");
     }
+
+    // Ctrl+V con una imagen copiada (el texto se sigue pegando normal en los campos)
+    useEffect(() => {
+        const onPaste = (event: ClipboardEvent) => {
+            const file = Array.from(event.clipboardData?.files ?? []).find((f) => f.type.startsWith("image/"));
+            if (!file) return;
+            event.preventDefault();
+            void applyFile(file);
+        };
+        window.addEventListener("paste", onPaste);
+        return () => window.removeEventListener("paste", onPaste);
+    }, []);
 
     function handleRemoveImage() {
         if (fileInputRef.current) fileInputRef.current.value = "";
@@ -224,7 +244,17 @@ function ProductFormBody({
     }
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form
+            onSubmit={handleSubmit}
+            onDragOver={(e) => {
+                e.preventDefault(); // necesario para poder soltar acá
+                setIsDragging(true);
+            }}
+            onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsDragging(false);
+            }}
+            onDrop={(e) => void handleDrop(e)}
+        >
             <DialogHeader>
                 <DialogTitle>{isEdit ? "Editar producto" : "Nuevo producto"}</DialogTitle>
                 <DialogDescription>
@@ -242,16 +272,6 @@ function ProductFormBody({
                 <div className="grid gap-1.5">
                     <Label>Foto</Label>
                     <div
-                        onDragOver={(e) => {
-                            e.preventDefault(); // necesario para poder soltar el archivo acá
-                            setIsDragging(true);
-                        }}
-                        onDragLeave={(e) => {
-                            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-                                setIsDragging(false);
-                            }
-                        }}
-                        onDrop={handleDrop}
                         className={cn(
                             "flex items-center gap-4 rounded-lg border border-dashed p-3 transition-colors",
                             isDragging ? "border-primary bg-primary/5" : "border-border",
@@ -337,8 +357,14 @@ function ProductFormBody({
                                 {imageError ??
                                     (isDragging
                                         ? "Soltá la imagen acá"
-                                        : "Sacá una foto, elegila de tu galería o arrastrala. Si es muy pesada, se achica sola.")}
+                                        : "Sacá una foto, elegila, arrastrala o pegala con Ctrl+V.")}
                             </p>
+                            {name.trim() !== "" && (
+                                <a href={googleImagesUrl(name.trim())} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+                                    <ExternalLink className="size-3" />
+                                    Buscar en Google Imágenes
+                                </a>
+                            )}
                         </div>
                     </div>
                 </div>
