@@ -39,6 +39,7 @@ export default async function Page() {
                                     <p className="text-xs text-muted-foreground">
                                         {formatDateTime(v.startedAt)} · {v.opens === 1 ? "1 apertura" : `${v.opens} aperturas`}
                                         {v.units > 0 && ` · cargó ${v.units} u.`}
+                                        {v.removed > 0 && ` · retiró ${v.removed} u.`}
                                         {v.finishedAt ? ` · duró ${formatDuration(v.startedAt, v.finishedAt)}` : " · sin terminar"}
                                     </p>
                                     {v.note && <p className="whitespace-pre-wrap text-muted-foreground">{v.note}</p>}

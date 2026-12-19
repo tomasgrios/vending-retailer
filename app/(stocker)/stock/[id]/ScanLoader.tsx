@@ -12,7 +12,7 @@ import { scanFeedback } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 import type { Recording, StockProduct } from "@/services/stockerService";
 
-import type { Loads } from "./LoadList";
+import { clampLoad, loadTotals, type Loads } from "./LoadList";
 import { RestockTimer } from "./RestockTimer";
 
 const SCAN_INTERVAL_MS = 200;
@@ -40,13 +40,14 @@ export function ScanLoader({
     const last = useRef({ code: "", seenAt: 0 });
     const [scanned, setScanned] = useState<string | null>(null);
     const [quantity, setQuantity] = useState("");
+    const [removing, setRemoving] = useState(false);
     const [error, setError] = useState<string | null>(null);
     // Con un producto en pantalla no se lee otro
     const paused = useRef(false);
 
     const product = scanned ? products.find((p) => sameCode(p.ean, scanned)) : undefined;
     const loaded = product ? (loads[product.id] ?? 0) : 0;
-    const total = Object.values(loads).reduce((sum, n) => sum + n, 0);
+    const { added, removed } = loadTotals(loads);
 
     // Suena y vibra según si el producto va en esta máquina
     const found = Boolean(product);
@@ -118,18 +119,19 @@ export function ScanLoader({
     }, []);
 
     // Sugerencia: lo que falta para el ideal, si el comercio lo definió
-    const missing = product?.idealQuantity != null ? Math.max(product.idealQuantity - (product.quantity ?? 0) - loaded, 0) : 0;
+    const missing = !removing && product?.idealQuantity != null ? Math.max(product.idealQuantity - (product.quantity ?? 0) - loaded, 0) : 0;
     const value = quantity === "" ? missing || 1 : Number(quantity);
     const set = (n: number) => setQuantity(String(Math.min(999, Math.max(1, n))));
 
     const next = () => {
         setScanned(null);
         setQuantity("");
+        setRemoving(false);
         paused.current = false;
     };
     const add = () => {
         if (!product) return;
-        onChange({ ...loads, [product.id]: Math.min(999, loaded + value) });
+        onChange({ ...loads, [product.id]: clampLoad(loaded + (removing ? -value : value)) });
         next();
     };
 
@@ -173,10 +175,27 @@ export function ScanLoader({
                             <p className="text-xs text-muted-foreground">
                                 {product.quantity !== null && `Había ${product.quantity}. `}
                                 {loaded > 0 && `Ya cargaste ${loaded}.`}
+                                {loaded < 0 && `Ya retiraste ${-loaded}.`}
                             </p>
                         </div>
                     </div>
-                    <p className="text-sm font-medium">¿Cuántas cargás?</p>
+                    <div className="grid grid-cols-2 gap-2">
+                        {[false, true].map((remove) => (
+                            <Button
+                                key={String(remove)}
+                                variant="outline"
+                                aria-pressed={removing === remove}
+                                className={cn(removing === remove && TONES[remove ? "danger" : "success"].badge)}
+                                onClick={() => {
+                                    setRemoving(remove);
+                                    setQuantity("");
+                                }}
+                            >
+                                {remove ? "Retirar" : "Cargar"}
+                            </Button>
+                        ))}
+                    </div>
+                    <p className="text-sm font-medium">{removing ? "¿Cuántas retirás?" : "¿Cuántas cargás?"}</p>
                     <div className="flex items-center justify-center gap-2">
                         <Button size="icon" variant="outline" aria-label="Una menos" disabled={value <= 1} onClick={() => set(value - 1)}>
                             <Minus />
@@ -198,7 +217,7 @@ export function ScanLoader({
                             Cancelar
                         </Button>
                         <Button className="flex-1" disabled={value < 1} onClick={add}>
-                            Sumar {value}
+                            {removing ? "Retirar" : "Sumar"} {value}
                         </Button>
                     </div>
                 </Card>
@@ -206,7 +225,9 @@ export function ScanLoader({
 
             {!scanned && (
                 <Button className="h-11 shrink-0" onClick={onClose}>
-                    Listo{total > 0 && ` · ${total} unidades`}
+                    Listo
+                    {added > 0 && ` · +${added}`}
+                    {removed > 0 && ` · −${removed}`}
                 </Button>
             )}
         </div>

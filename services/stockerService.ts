@@ -20,6 +20,8 @@ export interface Visit {
     opens: number;
     /** Unidades que dijo haber cargado */
     units: number;
+    /** Unidades retiradas (vencidas, dañadas) */
+    removed: number;
     note: string | null;
     photo: { url: string } | null;
 }
