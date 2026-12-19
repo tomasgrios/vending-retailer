@@ -9,6 +9,7 @@ import {
     createProduct as createProductApi,
     getSeries as getSeriesFromApi,
     updateDevice as updateDeviceApi,
+    saveStock,
     updatePlanogram as updatePlanogramApi,
     updateProduct as updateProductApi,
     uploadRefillImage as uploadRefillImageApi,
@@ -49,7 +50,7 @@ type PushRequest =
     | { type: "status"; endpoint?: string }
     | { type: "subscribe"; subscription: unknown }
     | { type: "unsubscribe" | "test"; endpoint: string }
-    | { type: "preferences"; endpoint: string; preferences: Pick<PushStatus, "sales" | "offline" | "weekly"> };
+    | { type: "preferences"; endpoint: string; preferences: Pick<PushStatus, "sales" | "offline" | "weekly" | "stock"> };
 
 /** Notificaciones push de este dispositivo (el endpoint lo identifica). */
 export async function pushAction(request: PushRequest) {
@@ -111,6 +112,15 @@ export async function updatePlanogram(id: string, payload: PlanogramPayload) {
         revalidatePath("/vendings", "layout");
     }
     return result.success ? { success: true as const, data: result.data.data } : result;
+}
+
+export async function updateStock(deviceId: string, items: Parameters<typeof saveStock>[1]) {
+    const result = await run(() => saveStock(deviceId, items), "No pudimos guardar el stock. Probá de nuevo.");
+    if (result.success) {
+        revalidatePath("/vendings", "layout");
+        revalidatePath("/");
+    }
+    return result.success ? { success: true as const } : result;
 }
 
 export async function updateDevice(id: string, payload: DevicePayload) {

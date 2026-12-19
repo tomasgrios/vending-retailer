@@ -3,6 +3,7 @@ import { ChevronLeft, ImageOff } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { formatDate } from "@/lib/format";
+import { TONES } from "@/lib/semantic-colors";
 import { orNotFound } from "@/services/apiClient";
 import { getStockDevice } from "@/services/stockerService";
 
@@ -24,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 {device.description && <p className="text-sm text-muted-foreground">{device.description}</p>}
             </div>
 
-            <VisitPanel deviceId={device.id} visit={device.visit} />
+            <VisitPanel deviceId={device.id} visit={device.visit} products={device.planogram?.products ?? []} />
 
             {device.photo && (
                 <Card className="gap-2 p-4">
@@ -49,6 +50,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                                     </span>
                                 )}
                                 <p className="line-clamp-2 text-xs">{p.name}</p>
+                                {p.quantity !== null && (
+                                    <p className={`text-xs font-medium tabular-nums ${TONES[p.quantity === 0 ? "danger" : p.low ? "warning" : "success"].text}`}>
+                                        {p.quantity === 0 ? "Agotado" : `Quedan ${p.quantity}`}
+                                    </p>
+                                )}
                             </li>
                         ))}
                     </ul>

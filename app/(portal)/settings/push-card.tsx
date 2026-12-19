@@ -15,10 +15,11 @@ import type { PushStatus } from "@/services/portalService";
 const OPTIONS = [
     { key: "sales", title: "Cada venta", text: "Una notificación cuando se confirma una compra." },
     { key: "offline", title: "Máquina sin conexión", text: "Para revisarla cuanto antes." },
+    { key: "stock", title: "Stock bajo", text: "Cuando un producto llega al mínimo en una máquina." },
     { key: "weekly", title: "Resumen semanal", text: "Los lunes a las 9: cuánto vendiste y qué salió más." },
 ] as const;
 
-type Prefs = Pick<PushStatus, "sales" | "offline" | "weekly">;
+type Prefs = Pick<PushStatus, "sales" | "offline" | "weekly" | "stock">;
 
 type Support = "checking" | "supported" | "needs-install" | "unsupported";
 
@@ -208,6 +209,7 @@ export function PushCard() {
                                                 sales: status.sales,
                                                 offline: status.offline,
                                                 weekly: status.weekly,
+                                                stock: status.stock,
                                                 [key]: !status[key],
                                             })
                                         }

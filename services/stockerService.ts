@@ -18,6 +18,8 @@ export interface Visit {
     startedAt: string;
     finishedAt: string | null;
     opens: number;
+    /** Unidades que dijo haber cargado */
+    units: number;
     note: string | null;
     photo: { url: string } | null;
 }
@@ -32,8 +34,17 @@ export interface StockDevice {
     longitude: number | null;
 }
 
+export interface StockProduct {
+    id: string;
+    name: string;
+    imageUrl: string | null;
+    /** Stock teórico; null = nunca se cargó */
+    quantity: number | null;
+    low: boolean;
+}
+
 export interface StockDeviceDetail extends StockDevice {
-    planogram: { name: string; products: { id: string; name: string; imageUrl: string | null }[] } | null;
+    planogram: { name: string; products: StockProduct[] } | null;
     photo: { url: string; uploadedAt: string } | null;
     visit: { id: string; startedAt: string; opens: number } | null;
     asked: { missing: string[]; wished: string[] };
@@ -47,7 +58,7 @@ export const updateStocker = (id: string, input: { enabled?: boolean; deviceIds?
     apiFetch(`/stockers/${id}`, { method: "PATCH", body: JSON.stringify(input) });
 
 export const getStockHome = () =>
-    apiFetch<{ data: { name: string; devices: (StockDevice & { lastVisitAt: string | null })[] } }>("/stocker/home");
+    apiFetch<{ data: { name: string; devices: (StockDevice & { lastVisitAt: string | null; lowStock: number })[] } }>("/stocker/home");
 export const getStockDevice = (id: string) => apiFetch<{ data: StockDeviceDetail }>(`/stocker/devices/${id}`);
 export const openDevice = (id: string, code: string) =>
     apiFetch(`/stocker/devices/${id}/open`, { method: "POST", body: JSON.stringify({ code }) });

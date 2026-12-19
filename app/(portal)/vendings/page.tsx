@@ -99,6 +99,11 @@ export default async function Page() {
                                                             : `★ ${d.opinion.rating.toLocaleString("es-AR", { maximumFractionDigits: 1 })} (${d.opinion.count})`}
                                                     </p>
                                                 )}
+                                                {d.lowStock > 0 && (
+                                                    <Badge variant="outline" className={cn("my-1", TONES.warning.badge)}>
+                                                        {d.lowStock} {d.lowStock === 1 ? "producto" : "productos"} con stock bajo
+                                                    </Badge>
+                                                )}
                                                 <p className="truncate text-xs text-muted-foreground">
                                                     {d.refillImage
                                                         ? `Repuesta ${timeAgo(d.refillImage.uploadedAt)}`

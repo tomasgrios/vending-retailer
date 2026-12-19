@@ -11,6 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { toUploadableJpeg } from "@/lib/image";
 import { cn } from "@/lib/utils";
+import type { StockProduct } from "@/services/stockerService";
+
+import { LoadList, type Loads } from "./LoadList";
 
 const PROBLEMS = [
     { value: "broken", label: "Rota o no abre" },
@@ -20,7 +23,16 @@ const PROBLEMS = [
     { value: "other", label: "Otro" },
 ];
 
-export function VisitPanel({ deviceId, visit }: { deviceId: string; visit: { id: string; opens: number } | null }) {
+export function VisitPanel({
+    deviceId,
+    visit,
+    products,
+}: {
+    deviceId: string;
+    visit: { id: string; opens: number } | null;
+    products: StockProduct[];
+}) {
+    const [loads, setLoads] = useState<Loads>({});
     const [code, setCode] = useState("");
     const [note, setNote] = useState("");
     const [photo, setPhoto] = useState<File | null>(null);
@@ -51,6 +63,10 @@ export function VisitPanel({ deviceId, visit }: { deviceId: string; visit: { id:
                     return { success: false, error: "No pudimos leer esa foto." };
                 }
                 form.set("note", note);
+                form.set(
+                    "loaded",
+                    JSON.stringify(Object.entries(loads).map(([productId, quantity]) => ({ productId, quantity }))),
+                );
                 return finishVisit(visit.id, form);
             },
             "Reposición terminada",
@@ -58,6 +74,7 @@ export function VisitPanel({ deviceId, visit }: { deviceId: string; visit: { id:
                 setPhoto(null);
                 setNote("");
                 setCode("");
+                setLoads({});
             },
         );
     };
@@ -79,13 +96,14 @@ export function VisitPanel({ deviceId, visit }: { deviceId: string; visit: { id:
 
                 {visit && (
                     <div className="space-y-3 border-t border-border pt-3">
+                        {products.length > 0 && <LoadList products={products} loads={loads} onChange={setLoads} />}
                         <p className="text-sm font-medium">Cuando termines, sacá la foto de cómo quedó.</p>
                         <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-border text-sm font-medium">
                             <Camera className="size-4" />
                             {photo ? "Foto lista · cambiar" : "Sacar foto"}
                             <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
                         </label>
-                        <Textarea rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nota para el comercio (opcional)" />
+                        <Textarea className="resize-none" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nota para el comercio (opcional)" />
                         <Button className="w-full" disabled={pending || !photo} onClick={finish}>
                             Terminar reposición
                         </Button>
@@ -103,7 +121,7 @@ export function VisitPanel({ deviceId, visit }: { deviceId: string; visit: { id:
                             </Button>
                         ))}
                     </div>
-                    <Textarea rows={3} maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Contá qué pasa" />
+                    <Textarea className="resize-none" rows={3} maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Contá qué pasa" />
                     <Button
                         disabled={pending || !kind}
                         onClick={() =>

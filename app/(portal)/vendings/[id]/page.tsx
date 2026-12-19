@@ -21,20 +21,23 @@ import {
     getPlanograms,
     getProfile,
     getRefillImage,
+    getStock,
 } from "@/services/portalService";
 
 import { CatalogGrid } from "../../components/catalog/CatalogGrid";
 import { SalesTable } from "../../components/sales/SalesTable";
 import { DeviceEdit } from "../components/DeviceEdit";
 import { RefillImageCard } from "../components/RefillImageCard";
+import { StockCard } from "../components/StockCard";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
-    const [device, profile, planograms, refill] = await Promise.all([
+    const [device, profile, planograms, refill, stock] = await Promise.all([
         orNotFound(getDevice(id)),
         getProfile(),
         getPlanograms(),
         orNotFound(getRefillImage(id)),
+        orNotFound(getStock(id)),
     ]);
     const d = device.data;
     const currency = profile.data.currency;
@@ -138,6 +141,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     </Card>
                 </div>
             </div>
+
+            {stock.data.length > 0 && <StockCard deviceId={d.id} items={stock.data} />}
 
             <Card>
                 <CardHeader>

@@ -1,7 +1,7 @@
 import { Sparkles } from "lucide-react";
 
 import { auth } from "@/auth";
-import { getOverview, getSeries } from "@/services/portalService";
+import { getDevices, getOverview, getSeries } from "@/services/portalService";
 
 import { AttentionBanner } from "./components/overview/AttentionBanner";
 import { ActivityHeatmap } from "./components/overview/ActivityHeatmap";
@@ -14,10 +14,11 @@ import { SalesChart } from "./components/overview/SalesChart";
 import { PageHeader } from "./components/layout/page-header";
 
 export default async function Home() {
-    const [session, overview, series] = await Promise.all([
+    const [session, overview, series, devices] = await Promise.all([
         auth(),
         getOverview(),
         getSeries("7d"),
+        getDevices(),
     ]);
     const data = overview.data;
     const name = session?.retailer?.name;
@@ -30,7 +31,7 @@ export default async function Home() {
                 description="Así viene tu negocio hoy."
             />
 
-            <AttentionBanner data={data} />
+            <AttentionBanner data={data} lowStock={devices.data.filter((d) => d.lowStock > 0).length} />
 
             <KpiCards data={data} />
 

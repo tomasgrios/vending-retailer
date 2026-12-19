@@ -59,6 +59,11 @@ export default async function Page() {
                                         {d.lastVisitAt ? `Repuesta el ${formatDate(d.lastVisitAt)}` : "Sin visitas registradas"}
                                     </p>
                                 </div>
+                                {d.lowStock > 0 && (
+                                    <Badge variant="outline" className={TONES.warning.badge}>
+                                        {d.lowStock} para reponer
+                                    </Badge>
+                                )}
                                 <Badge variant="outline" className={TONES[d.online ? "success" : "danger"].badge}>
                                     {d.online ? "En línea" : "Sin conexión"}
                                 </Badge>

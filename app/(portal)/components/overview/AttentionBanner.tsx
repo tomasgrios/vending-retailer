@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CircleCheck, Hourglass, Wrench, WifiOff, type LucideIcon } from "lucide-react";
+import { CircleCheck, Hourglass, PackageOpen, Wrench, WifiOff, type LucideIcon } from "lucide-react";
 
 import { TONES, type Tone } from "@/lib/semantic-colors";
 import { cn } from "@/lib/utils";
@@ -16,7 +16,7 @@ interface Item {
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** Lo primero que tiene que saber el comercio: ¿hay algo para hacer? */
-export function AttentionBanner({ data }: { data: Overview }) {
+export function AttentionBanner({ data, lowStock }: { data: Overview; lowStock: number }) {
     const { fleet, kpis } = data;
     const items: Item[] = [];
 
@@ -35,6 +35,15 @@ export function AttentionBanner({ data }: { data: Overview }) {
             tone: "info",
             title: plural(fleet.maintenance, "máquina en mantenimiento", "máquinas en mantenimiento"),
             text: "Vuelve a vender cuando termine.",
+            href: "/vendings",
+        });
+    }
+    if (lowStock > 0) {
+        items.push({
+            icon: PackageOpen,
+            tone: "warning",
+            title: plural(lowStock, "máquina para reponer", "máquinas para reponer"),
+            text: "Hay productos en el mínimo o agotados.",
             href: "/vendings",
         });
     }

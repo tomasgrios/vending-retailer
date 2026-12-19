@@ -38,6 +38,7 @@ export default async function Page() {
                                     <p className="font-medium">{v.device ?? "Máquina"} · {v.stocker ?? "Repositor"}</p>
                                     <p className="text-xs text-muted-foreground">
                                         {formatDateTime(v.startedAt)} · {v.opens === 1 ? "1 apertura" : `${v.opens} aperturas`}
+                                        {v.units > 0 && ` · cargó ${v.units} u.`}
                                         {!v.finishedAt && " · sin terminar"}
                                     </p>
                                     {v.note && <p className="whitespace-pre-wrap text-muted-foreground">{v.note}</p>}

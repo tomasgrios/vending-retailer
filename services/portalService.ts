@@ -105,6 +105,8 @@ export interface DeviceSummary {
     lastHeartbeat: string | null;
     planogram: { id: string; name: string } | null;
     productsCount: number;
+    /** Productos en el mínimo o por debajo */
+    lowStock: number;
     sales30d: number;
     transactions30d: number;
     refillImage: { url: string; uploadedAt: string } | null;
@@ -258,6 +260,7 @@ export interface PushStatus {
     sales: boolean;
     offline: boolean;
     weekly: boolean;
+    stock: boolean;
 }
 
 export const getPush = (endpoint?: string) =>
@@ -274,7 +277,7 @@ export const unsubscribePush = (endpoint: string) =>
     });
 export const savePushPreferences = (
     endpoint: string,
-    preferences: Pick<PushStatus, "sales" | "offline" | "weekly">,
+    preferences: Pick<PushStatus, "sales" | "offline" | "weekly" | "stock">,
 ) =>
     apiFetch<{ data: PushStatus }>("/push", {
         method: "PATCH",
@@ -285,6 +288,20 @@ export const testPush = (endpoint: string) =>
         method: "POST",
         body: JSON.stringify({ endpoint }),
     });
+
+export interface StockItem {
+    productId: string;
+    name: string;
+    imageUrl: string | null;
+    /** null = nunca se cargó ni se contó */
+    quantity: number | null;
+    minQuantity: number;
+    low: boolean;
+}
+
+export const getStock = (id: string) => apiFetch<{ data: StockItem[] }>(`/devices/${id}/stock`);
+export const saveStock = (id: string, items: { productId: string; quantity: number; minQuantity: number }[]) =>
+    apiFetch<{ data: StockItem[] }>(`/devices/${id}/stock`, { method: "PATCH", body: JSON.stringify({ items }) });
 
 export const getDevices = () => apiFetch<{ data: DeviceSummary[] }>("/devices");
 export const getDevice = (id: string) =>
