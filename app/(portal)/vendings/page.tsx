@@ -14,6 +14,7 @@ import { getDevices, getProfile } from "@/services/portalService";
 import { GRID } from "../components/layout/grids";
 import { EmptyState } from "../components/layout/empty-state";
 import { PageHeader } from "../components/layout/page-header";
+import { QrCodeRow } from "./components/QrCodeRow";
 import { VendingPlaceholder } from "./components/VendingPlaceholder";
 
 export default async function Page() {
@@ -68,8 +69,8 @@ export default async function Page() {
                         const tone = TONES[meta.tone];
                         return (
                             <li key={d.id}>
-                                <Link href={`/vendings/${d.id}`} className="group block h-full">
-                                    <Card className="h-full gap-0 rounded-2xl p-0 transition-all group-hover:-translate-y-0.5 group-hover:shadow-md">
+                                <Card className="h-full gap-0 rounded-2xl p-0 transition-all hover:-translate-y-0.5 hover:shadow-md">
+                                    <Link href={`/vendings/${d.id}`} className="group flex flex-1 flex-col">
                                         <div className="relative aspect-4/3 bg-muted">
                                             {d.refillImage ? (
                                                 // URL firmada y temporal: next/image no aplica
@@ -139,8 +140,9 @@ export default async function Page() {
                                                 <ChevronRight className="size-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
                                             </div>
                                         </div>
-                                    </Card>
-                                </Link>
+                                    </Link>
+                                    <QrCodeRow code={d.qrCode} />
+                                </Card>
                             </li>
                         );
                     })}

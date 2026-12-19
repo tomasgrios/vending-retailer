@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Info } from "lucide-react";
+import { ArrowLeft, ImageOff, Info, Star } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +19,13 @@ import { TONES } from "@/lib/semantic-colors";
 import { orNotFound } from "@/services/apiClient";
 import { getProfile, getTransaction } from "@/services/portalService";
 
+const CLAIM = {
+    open: "El cliente reclamó y lo estamos revisando.",
+    answered: "Le respondimos al cliente.",
+    resolved: "Resuelto a favor o con respuesta al cliente.",
+    rejected: "Se cerró sin cambios en la compra.",
+};
+
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
     const [res, profile] = await Promise.all([orNotFound(getTransaction(id)), getProfile()]);
@@ -26,6 +33,16 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     const currency = profile.data.currency;
     const status = TRANSACTION_STATUS_META[t.status];
     const payment = PAYMENT_STATUS_META[t.paymentStatus];
+    const amount = (n: number) => formatCurrency(n, currency);
+    const { discount, charged, collected, unpaid, forgiven } = t.money;
+    // [concepto, valor, destacado]: solo aparece lo que aplica a esta venta
+    const money: [string, string, boolean?][] = [
+        ...(discount > 0 ? ([["Productos", amount(t.total)], ["Descuento", `- ${amount(discount)}`]] as [string, string][]) : []),
+        ["Total", amount(charged), true],
+        ...(t.status === "completed" && (unpaid > 0 || forgiven > 0) ? ([["Cobrado", amount(collected)]] as [string, string][]) : []),
+        ...(unpaid > 0 ? ([["Pendiente de pago", amount(unpaid)]] as [string, string][]) : []),
+        ...(forgiven > 0 ? ([["Perdonado por un reclamo", amount(forgiven)]] as [string, string][]) : []),
+    ];
 
     return (
         <div className="mb-4 space-y-6">
@@ -83,7 +100,24 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                             <TableBody>
                                 {t.items.map((item, i) => (
                                     <TableRow key={`${item.name}-${i}`}>
-                                        <TableCell className="font-medium">{item.name}</TableCell>
+                                        <TableCell className="font-medium">
+                                            <span className="flex items-center gap-3">
+                                                {item.imageUrl ? (
+                                                    // eslint-disable-next-line @next/next/no-img-element -- bucket público
+                                                    <img src={item.imageUrl} alt="" className="size-10 shrink-0 rounded-lg object-cover" />
+                                                ) : (
+                                                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+                                                        <ImageOff className="size-4 text-muted-foreground" />
+                                                    </span>
+                                                )}
+                                                <span className="min-w-0 whitespace-normal">
+                                                    {item.name}
+                                                    {item.stockNow !== null && (
+                                                        <span className="block text-xs font-normal text-muted-foreground">Hoy quedan {item.stockNow}</span>
+                                                    )}
+                                                </span>
+                                            </span>
+                                        </TableCell>
                                         <TableCell className="text-right tabular-nums">{item.quantity}</TableCell>
                                         <TableCell className="text-right tabular-nums">
                                             {formatCurrency(item.unitPrice, currency)}
@@ -95,14 +129,19 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                                 ))}
                             </TableBody>
                         </Table>
-                        <div className="mt-4 flex items-center justify-between border-t pt-4 text-lg font-semibold">
-                            <span>Total</span>
-                            <span className="tabular-nums">{formatCurrency(t.total, currency)}</span>
-                        </div>
+                        <dl className="mt-4 space-y-1.5 border-t pt-4 text-sm">
+                            {money.map(([label, value, strong]) => (
+                                <div key={label} className={`flex items-center justify-between gap-3 ${strong ? "text-lg font-semibold" : "text-muted-foreground"}`}>
+                                    <dt>{label}</dt>
+                                    <dd className="tabular-nums">{value}</dd>
+                                </div>
+                            ))}
+                        </dl>
                     </CardContent>
                 </Card>
 
-                <Card className="h-fit">
+                <div className="h-fit space-y-4">
+                <Card>
                     <CardHeader>
                         <CardTitle>Detalle</CardTitle>
                     </CardHeader>
@@ -134,9 +173,48 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                                 <dt className="text-xs text-muted-foreground">Cobro</dt>
                                 <dd className="font-medium">{payment.label}</dd>
                             </div>
+                            {t.doorSeconds !== null && (
+                                <div>
+                                    <dt className="text-xs text-muted-foreground">Puerta abierta</dt>
+                                    <dd className="font-medium">{t.doorSeconds} segundos</dd>
+                                </div>
+                            )}
+                            {t.returningCustomer !== null && (
+                                <div>
+                                    <dt className="text-xs text-muted-foreground">Cliente</dt>
+                                    <dd className="font-medium">{t.returningCustomer ? "Ya había comprado" : "Primera compra"}</dd>
+                                </div>
+                            )}
                         </dl>
                     </CardContent>
                 </Card>
+
+                {t.claim && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Reclamo</CardTitle>
+                            <CardDescription>{CLAIM[t.claim.status]}</CardDescription>
+                        </CardHeader>
+                    </Card>
+                )}
+                {t.survey && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Opinión de la compra</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2 text-sm">
+                            <div className="flex gap-0.5" role="img" aria-label={`${t.survey.rating} de 5 estrellas`}>
+                                {[1, 2, 3, 4, 5].map((n) => (
+                                    <Star key={n} className={`size-4 ${n <= t.survey!.rating ? "fill-current text-primary" : "text-muted-foreground"}`} />
+                                ))}
+                            </div>
+                            <p className="text-muted-foreground">
+                                {t.survey.foundAll ? "Encontró todo lo que buscaba." : t.survey.missing ? `Le faltó: ${t.survey.missing}` : "No encontró todo lo que buscaba."}
+                            </p>
+                        </CardContent>
+                    </Card>
+                )}
+                </div>
             </div>
         </div>
     );

@@ -4,6 +4,7 @@ import { unstable_rethrow } from "next/navigation";
 import { auth } from "@/auth";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { getProfile } from "@/services/portalService";
+import { getThreads } from "@/services/supportService";
 
 import { Header } from "./components/layout/header";
 import { MobileNav } from "./components/layout/mobile-nav";
@@ -18,6 +19,12 @@ export default async function Layout({ children }: { children: React.ReactNode }
             // La redirección por sesión vencida sigue su curso
             unstable_rethrow(error);
             return null;
+        });
+    const unread = await getThreads()
+        .then((r) => r.data.unread)
+        .catch((error) => {
+            unstable_rethrow(error);
+            return 0;
         });
     const retailer = profile ?? session?.retailer ?? { id: "", name: "Mi comercio", logoUrl: null };
 
@@ -36,7 +43,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
                 collapsible="icon"
             />
             <SidebarInset className="min-w-0 bg-transparent">
-                <Header retailer={retailer} />
+                <Header retailer={retailer} unread={unread} />
                 <div className="w-full p-4 pb-24 md:p-6">
                     {children}
                 </div>

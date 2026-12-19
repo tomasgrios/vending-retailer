@@ -43,6 +43,9 @@ export interface TransactionRow {
     total: number;
     firstItem: string | null;
     distinctItems: number;
+    /** Solo en el historial de ventas */
+    unpaid?: boolean;
+    hasClaim?: boolean;
 }
 
 export interface Overview {
@@ -107,6 +110,8 @@ export interface DeviceSummary {
     productsCount: number;
     /** Productos en el mínimo o por debajo */
     lowStock: number;
+    /** Código del QR pegado en la máquina (8 caracteres); null = sin asignar */
+    qrCode: string | null;
     sales30d: number;
     transactions30d: number;
     refillImage: { url: string; uploadedAt: string } | null;
@@ -144,8 +149,14 @@ export interface TransactionDetail {
     createdAt: string;
     finalizedAt: string | null;
     device: { id: string; name: string } | null;
-    items: { name: string; quantity: number; unitPrice: number; subtotal: number }[];
+    items: { name: string; quantity: number; unitPrice: number; subtotal: number; imageUrl: string | null; stockNow: number | null }[];
+    /** Suma de los productos, antes de descuentos */
     total: number;
+    money: { discount: number; charged: number; collected: number; unpaid: number; forgiven: number };
+    claim: { status: "open" | "answered" | "resolved" | "rejected" } | null;
+    survey: { rating: number; foundAll: boolean; missing: string | null } | null;
+    returningCustomer: boolean | null;
+    doorSeconds: number | null;
 }
 
 export interface PortalProduct {

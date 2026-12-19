@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, MessagesSquare } from "lucide-react";
 
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
@@ -20,6 +20,7 @@ const SECTIONS: Record<string, string> = {
     products: "Productos",
     planograms: "Planogramas",
     settings: "Configuración",
+    support: "Soporte",
 };
 
 const noopSubscribe = () => () => {};
@@ -52,7 +53,10 @@ function useToday() {
 
 export function Header({
     retailer,
+    unread,
 }: {
+    /** Respuestas de soporte sin leer */
+    unread: number;
     retailer: { name: string; logoUrl: string | null };
 }) {
     const pathname = usePathname();
@@ -115,6 +119,10 @@ export function Header({
             )}
 
             <div className="ml-auto flex items-center gap-1 rounded-full border bg-card p-1 shadow-xs">
+                <Link href="/support" aria-label={unread > 0 ? `Soporte: ${unread} sin leer` : "Soporte"} className="relative flex size-8 items-center justify-center rounded-full hover:bg-muted">
+                    <MessagesSquare className="size-4" />
+                    {unread > 0 && <span className="absolute top-1 right-1 size-2 rounded-full bg-primary" />}
+                </Link>
                 <ThemeToggle />
                 <UserMenu retailerName={retailer.name} />
             </div>

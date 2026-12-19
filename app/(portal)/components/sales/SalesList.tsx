@@ -103,6 +103,20 @@ export function SalesList({
                                                 <span>{row.units === 1 ? "1 unidad" : `${row.units} unidades`}</span>
                                             </span>
                                         </span>
+                                        {(row.hasClaim || row.unpaid) && (
+                                            <span className="flex shrink-0 flex-col items-end gap-1">
+                                                {row.hasClaim && (
+                                                    <Badge variant="outline" className={TONES.violet.badge}>
+                                                        Reclamo
+                                                    </Badge>
+                                                )}
+                                                {row.unpaid && (
+                                                    <Badge variant="outline" className={TONES.warning.badge}>
+                                                        Sin cobrar
+                                                    </Badge>
+                                                )}
+                                            </span>
+                                        )}
                                         <span className="flex shrink-0 flex-col items-end gap-1">
                                             <span
                                                 className={cn(

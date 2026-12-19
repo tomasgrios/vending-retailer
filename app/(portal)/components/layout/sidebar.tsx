@@ -13,6 +13,7 @@ import {
     LayoutGrid,
     MapPinned,
     MessageSquareHeart,
+    MessagesSquare,
     Package,
     Receipt,
     Route,
@@ -41,7 +42,10 @@ interface NavItem {
 const GROUPS: { label: string; items: NavItem[] }[] = [
     {
         label: "General",
-        items: [{ title: "Resumen", href: "/", icon: ChartNoAxesCombined }],
+        items: [
+            { title: "Resumen", href: "/", icon: ChartNoAxesCombined },
+            { title: "Soporte", href: "/support", icon: MessagesSquare },
+        ],
     },
     {
         label: "Tu negocio",
