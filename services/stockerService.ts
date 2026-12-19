@@ -43,10 +43,18 @@ export interface StockProduct {
     low: boolean;
 }
 
+/** Última apertura de la visita en curso */
+export interface Recording {
+    id: string;
+    elapsedSeconds: number;
+    opened: boolean;
+    state: "recording" | "closed" | "not_opened" | "failed" | "timeout";
+}
+
 export interface StockDeviceDetail extends StockDevice {
     planogram: { name: string; products: StockProduct[] } | null;
     photo: { url: string; uploadedAt: string } | null;
-    visit: { id: string; startedAt: string; opens: number } | null;
+    visit: { id: string; startedAt: string; opens: number; recording: Recording | null } | null;
     asked: { missing: string[]; wished: string[] };
 }
 

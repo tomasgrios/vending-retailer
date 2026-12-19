@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { Camera, DoorOpen, Flag } from "lucide-react";
+import { useCallback, useState, useTransition } from "react";
+import { Camera, DoorOpen, Flag, QrCode, X } from "lucide-react";
 
 import { finishVisit, openDevice, reportProblem } from "@/app/actions/stockerActions";
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { toUploadableJpeg } from "@/lib/image";
 import { cn } from "@/lib/utils";
-import type { StockProduct } from "@/services/stockerService";
+import type { Recording, StockProduct } from "@/services/stockerService";
 
 import { LoadList, type Loads } from "./LoadList";
+import { QrScanner } from "./QrScanner";
+import { RestockTimer } from "./RestockTimer";
 
 const PROBLEMS = [
     { value: "broken", label: "Rota o no abre" },
@@ -29,11 +31,12 @@ export function VisitPanel({
     products,
 }: {
     deviceId: string;
-    visit: { id: string; opens: number } | null;
+    visit: { id: string; opens: number; recording: Recording | null } | null;
     products: StockProduct[];
 }) {
     const [loads, setLoads] = useState<Loads>({});
     const [code, setCode] = useState("");
+    const [scanning, setScanning] = useState(false);
     const [note, setNote] = useState("");
     const [photo, setPhoto] = useState<File | null>(null);
     const [reporting, setReporting] = useState(false);
@@ -51,6 +54,24 @@ export function VisitPanel({
             toast.add({ title: done, type: "success" });
             after?.();
         });
+
+    const open = useCallback(
+        (value: string) =>
+            run(() => openDevice(deviceId, value), "Abrí la puerta ahora"),
+        [deviceId],
+    );
+    const scanned = useCallback(
+        (value: string) => {
+            setScanning(false);
+            setCode(value);
+            open(value);
+        },
+        [open],
+    );
+    const noCamera = useCallback((reason: string) => {
+        setScanning(false);
+        toast.add({ title: "Sin cámara", description: `${reason} Escribí el código.`, type: "error" });
+    }, []);
 
     const finish = () => {
         if (!visit || !photo) return;
@@ -84,13 +105,28 @@ export function VisitPanel({
             <Card className="gap-3 p-4">
                 <h2 className="text-sm font-semibold">{visit ? "Reposición en curso" : "Empezar reposición"}</h2>
                 <p className="text-sm text-muted-foreground">
-                    Escribí el código del QR pegado en la máquina para abrirla. La apertura queda grabada.
+                    Escaneá el QR pegado en la máquina y abrí enseguida. La apertura queda grabada y la máquina no vende hasta que termines.
                 </p>
+                {visit?.recording && <RestockTimer key={visit.recording.id} recording={visit.recording} />}
+                {scanning ? (
+                    <div className="space-y-2">
+                        <QrScanner onCode={scanned} onUnavailable={noCamera} />
+                        <Button variant="outline" className="w-full" onClick={() => setScanning(false)}>
+                            <X />
+                            Cancelar
+                        </Button>
+                    </div>
+                ) : (
+                    <Button className="h-11 w-full" disabled={pending} onClick={() => setScanning(true)}>
+                        <QrCode />
+                        {visit ? "Escanear para abrir de nuevo" : "Escanear QR y abrir"}
+                    </Button>
+                )}
                 <div className="flex gap-2">
-                    <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Código de la máquina" autoCapitalize="characters" />
-                    <Button disabled={pending || !code.trim()} onClick={() => run(() => openDevice(deviceId, code), "Puerta abierta")}>
+                    <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="O escribí el código" autoCapitalize="characters" />
+                    <Button variant="outline" disabled={pending || !code.trim()} onClick={() => open(code)}>
                         <DoorOpen />
-                        {visit ? "Abrir de nuevo" : "Abrir"}
+                        Abrir
                     </Button>
                 </div>
 
