@@ -93,7 +93,7 @@ export function SalesList({
                                             <span className="block truncate text-sm font-semibold">{itemsLabel(row)}</span>
                                             <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                                                 <span className="tabular-nums">{hour.format(new Date(row.createdAt))} h</span>
-                                                <span>#{row.number}</span>
+                                                <span>{row.code}</span>
                                                 {row.device && (
                                                     <span className="flex items-center gap-1">
                                                         <Boxes className="size-3" />

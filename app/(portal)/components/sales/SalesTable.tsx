@@ -60,7 +60,7 @@ export function SalesTable({
                                     {itemsLabel(row)}
                                 </span>
                                 <span className="block truncate text-xs text-muted-foreground">
-                                    #{row.number}
+                                    {row.code}
                                     {showDevice && row.device ? ` · ${row.device.name}` : ""}
                                 </span>
                                 <span className="block text-xs text-muted-foreground">
@@ -90,7 +90,7 @@ export function SalesTable({
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead>N°</TableHead>
+                    <TableHead>Código</TableHead>
                     {showDevice && <TableHead>Vending</TableHead>}
                     <TableHead>Productos</TableHead>
                     <TableHead>Fecha</TableHead>
@@ -108,7 +108,7 @@ export function SalesTable({
                         <TableRow key={row.id}>
                             <TableCell className="font-medium tabular-nums">
                                 <Link href={`/sales/${row.id}`} className="hover:underline">
-                                    #{row.number}
+                                    {row.code}
                                 </Link>
                             </TableCell>
                             {showDevice && (

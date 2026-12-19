@@ -28,13 +28,13 @@ export async function GET(request: Request) {
     };
 
     // Separador ";" y BOM: así Excel en español abre columnas y acentos bien
-    const lines = [["Numero", "Fecha", "Vending", "Productos", "Unidades", "Total", "Estado", "Pago"].join(";")];
+    const lines = [["Código", "Fecha", "Vending", "Productos", "Unidades", "Total", "Estado", "Pago"].join(";")];
     for (let page = 1; page <= MAX_PAGES; page++) {
         const { data, pagination } = await getTransactions({ ...query, page, limit: PAGE });
         for (const row of data) {
             lines.push(
                 [
-                    row.number,
+                    row.code,
                     formatDateTime(row.createdAt),
                     row.device?.name ?? "",
                     row.distinctItems > 1 ? `${row.firstItem} +${row.distinctItems - 1}` : (row.firstItem ?? ""),

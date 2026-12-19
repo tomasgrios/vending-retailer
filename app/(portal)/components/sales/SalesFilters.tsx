@@ -24,7 +24,7 @@ export function SalesFilters({ devices }: { devices: { id: string; name: string 
 
     return (
         <div className="flex flex-wrap items-center gap-2">
-            <FilterSearch paramKey="search" placeholder="Buscar por N° de operación..." />
+            <FilterSearch paramKey="search" placeholder="Buscar por código (C-...)" />
 
             <FilterCombobox
                 title="Estado"

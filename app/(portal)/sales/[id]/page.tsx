@@ -59,7 +59,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     }
                 />
                 <div className="flex flex-wrap items-center gap-3">
-                    <h1 className="text-2xl font-semibold tracking-tight">Venta #{t.number}</h1>
+                    <h1 className="text-2xl font-semibold tracking-tight">Venta {t.code}</h1>
                     <Badge variant="outline" className={TONES[status.tone].badge}>
                         {status.label}
                     </Badge>

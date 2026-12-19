@@ -4,13 +4,12 @@ export type SupportStatus = "open" | "answered" | "closed";
 
 export interface SupportThread {
     id: string;
-    number: number;
     subject: string;
     category: string;
     status: SupportStatus;
     unread: boolean;
     device: { id: string; name: string } | null;
-    ticket: { id: string; number: number; status: string } | null;
+    ticket: { id: string; status: string } | null;
     preview: string;
     updatedAt: string;
 }

@@ -34,7 +34,7 @@ export interface Profile {
 
 export interface TransactionRow {
     id: string;
-    number: number;
+    code: string;
     status: TransactionStatus;
     paymentStatus: PaymentStatus;
     createdAt: string;
@@ -144,7 +144,7 @@ export interface DeviceDetail {
 
 export interface TransactionDetail {
     id: string;
-    number: number;
+    code: string;
     status: TransactionStatus;
     paymentStatus: PaymentStatus;
     createdAt: string;

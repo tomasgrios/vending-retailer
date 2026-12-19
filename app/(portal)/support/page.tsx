@@ -1,3 +1,4 @@
+import { supportCode } from "@/lib/codes";
 import Link from "next/link";
 import { ChevronRight, MessagesSquare } from "lucide-react";
 
@@ -34,7 +35,7 @@ export default async function Page() {
                                         <p className="truncate text-sm font-semibold">{t.subject}</p>
                                         <p className="truncate text-xs text-muted-foreground">{t.preview}</p>
                                         <p className="text-xs text-muted-foreground">
-                                            #{t.number} · {formatDateTime(t.updatedAt)}
+                                            {supportCode(t.id)} · {formatDateTime(t.updatedAt)}
                                             {t.device && ` · ${t.device.name}`}
                                         </p>
                                     </div>

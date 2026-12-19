@@ -1,3 +1,4 @@
+import { supportCode, ticketCode } from "@/lib/codes";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format";
@@ -21,13 +22,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     {SUPPORT_STATUS[t.status].label}
                 </Badge>
                 <span className="text-xs text-muted-foreground">
-                    #{t.number}
+                    {supportCode(t.id)}
                     {t.device && ` · ${t.device.name}`}
                 </span>
             </div>
             {t.ticket && (
                 <Card className={cn("gap-1 p-3 text-sm", TONES.info.box)}>
-                    <p className={cn("font-semibold", TONES.info.text)}>Ticket #{t.ticket.number}</p>
+                    <p className={cn("font-semibold", TONES.info.text)}>Ticket {ticketCode(t.ticket.id)}</p>
                     <p className="text-muted-foreground">
                         {["resolved", "closed"].includes(t.ticket.status) ? "El trabajo quedó resuelto." : t.ticket.status === "cancelled" ? "El ticket se canceló." : "Nuestros técnicos lo tienen asentado."}
                     </p>
