@@ -2,9 +2,10 @@ import Image from "next/image";
 import { Download, Settings, Store } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getProfile } from "@/services/portalService";
+import { getAccess, getProfile } from "@/services/portalService";
 
 import { PageHeader } from "../components/layout/page-header";
+import { AccessCard } from "./access-card";
 import { InstallApp } from "./install-app";
 import { PushCard } from "./push-card";
 import { ThemePicker } from "./theme-picker";
@@ -12,7 +13,7 @@ import { ThemePicker } from "./theme-picker";
 const dash = (value: string | null) => value || "—";
 
 export default async function Page() {
-    const { data: p } = await getProfile();
+    const [{ data: p }, access] = await Promise.all([getProfile(), getAccess()]);
 
     const rows: [string, string][] = [
         ["Dirección", dash(p.address)],
@@ -82,17 +83,7 @@ export default async function Page() {
                 </div>
 
                 <div className="space-y-4">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Acceso</CardTitle>
-                        <CardDescription>
-                            Solo esta cuenta de Google puede entrar al portal de tu comercio.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-sm font-medium">{dash(p.accessEmail)}</p>
-                    </CardContent>
-                </Card>
+                <AccessCard access={access.data} />
 
                 <Card>
                     <CardHeader>

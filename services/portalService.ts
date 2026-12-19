@@ -318,6 +318,17 @@ export const getStock = (id: string) => apiFetch<{ data: StockItem[] }>(`/device
 export const saveStock = (id: string, items: { productId: string; quantity: number; minQuantity: number; idealQuantity: number | null }[]) =>
     apiFetch<{ data: StockItem[] }>(`/devices/${id}/stock`, { method: "PATCH", body: JSON.stringify({ items }) });
 
+export interface PortalAccess {
+    owner: string | null;
+    admins: { id: string; name: string; email: string; lastLoginAt: string | null }[];
+    /** Si quien está mirando es el dueño */
+    isOwner: boolean;
+}
+
+export const getAccess = () => apiFetch<{ data: PortalAccess }>("/admins");
+export const addAdmin = (input: { name: string; email: string }) => apiFetch("/admins", { method: "POST", body: JSON.stringify(input) });
+export const removeAdmin = (id: string) => apiFetch(`/admins/${id}`, { method: "DELETE" });
+
 export const getDevices = () => apiFetch<{ data: DeviceSummary[] }>("/devices");
 export const getDevice = (id: string) =>
     apiFetch<{ data: DeviceDetail }>(`/devices/${encodeURIComponent(id)}`);

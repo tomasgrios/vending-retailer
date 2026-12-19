@@ -25,7 +25,7 @@ export async function apiFetch<T>(
     path: string,
     init: {
         query?: Record<string, unknown>;
-        method?: "GET" | "POST" | "PATCH";
+        method?: "GET" | "POST" | "PATCH" | "DELETE";
         /** String (JSON) o FormData (imágenes). Con FormData NO se fija Content-Type: lo arma fetch. */
         body?: string | FormData;
     } = {},
