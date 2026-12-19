@@ -130,6 +130,7 @@ export interface CatalogItem {
 
 export interface DeviceDetail {
     id: string;
+    qrCode: string | null;
     name: string;
     description: string | null;
     status: DeviceStatus;

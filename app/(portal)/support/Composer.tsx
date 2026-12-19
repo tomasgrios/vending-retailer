@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Paperclip, X } from "lucide-react";
 
+import { EmojiPicker } from "@/components/emoji-picker";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,6 +29,7 @@ export function useComposer() {
         <div className="space-y-2">
             <Textarea className="resize-none" rows={4} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Escribí tu mensaje..." aria-label="Mensaje" />
             <div className="flex items-center gap-2">
+                <EmojiPicker onPick={(emoji) => setBody((current) => (current + emoji).slice(0, 2000))} />
                 <Label className="flex h-9 cursor-pointer items-center gap-2 rounded-2xl border border-border px-3 text-sm">
                     <Paperclip className="size-4" />
                     {image ? "Cambiar foto" : "Adjuntar foto"}

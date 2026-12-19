@@ -6,9 +6,10 @@ import { Check, Copy, QrCode } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { formatMachineCode } from "@/lib/machine-code";
+import { cn } from "@/lib/utils";
 
 /** Código del QR asignado a la máquina, con un toque para copiarlo. */
-export function QrCodeRow({ code }: { code: string | null }) {
+export function QrCodeRow({ code, className }: { code: string | null; className?: string }) {
     const [copied, setCopied] = useState(false);
 
     const copy = async (text: string) => {
@@ -22,7 +23,7 @@ export function QrCodeRow({ code }: { code: string | null }) {
     };
 
     return (
-        <div className="flex min-h-12 items-center gap-2 border-t px-4 py-2 text-xs text-muted-foreground">
+        <div className={cn("flex min-h-12 items-center gap-2 border-t px-4 py-2 text-xs text-muted-foreground", className)}>
             <QrCode className="size-4 shrink-0" />
             {code ? (
                 <>

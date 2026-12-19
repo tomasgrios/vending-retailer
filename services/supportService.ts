@@ -10,6 +10,7 @@ export interface SupportThread {
     status: SupportStatus;
     unread: boolean;
     device: { id: string; name: string } | null;
+    ticket: { id: string; number: number; status: string } | null;
     preview: string;
     updatedAt: string;
 }

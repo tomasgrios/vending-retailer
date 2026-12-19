@@ -25,18 +25,26 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     {t.device && ` · ${t.device.name}`}
                 </span>
             </div>
+            {t.ticket && (
+                <Card className={cn("gap-1 p-3 text-sm", TONES.info.box)}>
+                    <p className={cn("font-semibold", TONES.info.text)}>Ticket #{t.ticket.number}</p>
+                    <p className="text-muted-foreground">
+                        {["resolved", "closed"].includes(t.ticket.status) ? "El trabajo quedó resuelto." : t.ticket.status === "cancelled" ? "El ticket se canceló." : "Nuestros técnicos lo tienen asentado."}
+                    </p>
+                </Card>
+            )}
             <Card className="gap-4 p-4">
                 <ol className="space-y-3">
                     {t.messages.map((m) => (
                         <li key={m.id} className={cn("flex flex-col", m.author === "retailer" ? "items-end" : "items-start")}>
-                            <div className={cn("max-w-[85%] space-y-2 rounded-2xl px-3.5 py-2 text-sm", m.author === "retailer" ? "bg-primary text-primary-foreground" : "bg-muted")}>
+                            <div className={cn("space-y-2 rounded-2xl text-sm", m.imageUrl ? "w-64 max-w-full p-1.5" : "max-w-[85%] px-3.5 py-2", m.author === "retailer" ? "bg-primary text-primary-foreground" : "bg-muted")}>
                                 {m.imageUrl && (
                                     <a href={m.imageUrl} target="_blank" rel="noreferrer">
                                         {/* eslint-disable-next-line @next/next/no-img-element -- enlace firmado que vence */}
-                                        <img src={m.imageUrl} alt="Foto adjunta" className="max-h-64 rounded-xl" />
+                                        <img src={m.imageUrl} alt="Foto adjunta" className="max-h-72 w-full rounded-xl object-cover" />
                                     </a>
                                 )}
-                                {m.body && <p className="whitespace-pre-wrap wrap-anywhere">{m.body}</p>}
+                                {m.body && <p className={cn("whitespace-pre-wrap wrap-anywhere", m.imageUrl && "px-1.5")}>{m.body}</p>}
                             </div>
                             <p className="mt-1 text-[11px] text-muted-foreground">
                                 {m.author === "staff" ? `${m.authorName} · Vending` : m.authorName} · {formatDateTime(m.createdAt)}

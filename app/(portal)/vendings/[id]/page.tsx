@@ -27,6 +27,7 @@ import {
 import { CatalogGrid } from "../../components/catalog/CatalogGrid";
 import { SalesTable } from "../../components/sales/SalesTable";
 import { DeviceEdit } from "../components/DeviceEdit";
+import { QrCodeRow } from "../components/QrCodeRow";
 import { RefillImageCard } from "../components/RefillImageCard";
 import { StockCard } from "../components/StockCard";
 
@@ -94,6 +95,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     </div>
                 </div>
             </div>
+
+            <QrCodeRow code={d.qrCode} className="w-fit rounded-xl border bg-card" />
 
             {/* La foto de la máquina al lado de sus números */}
             <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
