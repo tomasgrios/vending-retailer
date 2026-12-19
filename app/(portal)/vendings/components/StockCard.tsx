@@ -12,7 +12,7 @@ import { toast } from "@/components/ui/toast";
 import { TONES } from "@/lib/semantic-colors";
 import type { StockItem } from "@/services/portalService";
 
-type Draft = Record<string, { quantity: string; minQuantity: string }>;
+type Draft = Record<string, { quantity: string; minQuantity: string; idealQuantity: string }>;
 
 const badge = (item: StockItem) => {
     if (item.quantity === null) return { tone: TONES.neutral, label: "Sin cargar" };
@@ -28,7 +28,10 @@ export function StockCard({ deviceId, items }: { deviceId: string; items: StockI
     const edit = () =>
         setDraft(
             Object.fromEntries(
-                items.map((i) => [i.productId, { quantity: String(i.quantity ?? ""), minQuantity: String(i.minQuantity) }]),
+                items.map((i) => [
+                    i.productId,
+                    { quantity: String(i.quantity ?? ""), minQuantity: String(i.minQuantity), idealQuantity: String(i.idealQuantity ?? "") },
+                ]),
             ),
         );
 
@@ -41,6 +44,7 @@ export function StockCard({ deviceId, items }: { deviceId: string; items: StockI
                 productId: i.productId,
                 quantity: Number(draft[i.productId].quantity),
                 minQuantity: Number(draft[i.productId].minQuantity),
+                idealQuantity: draft[i.productId].idealQuantity === "" ? null : Number(draft[i.productId].idealQuantity),
             }));
         startTransition(async () => {
             const result = await updateStock(deviceId, changed);
@@ -53,7 +57,7 @@ export function StockCard({ deviceId, items }: { deviceId: string; items: StockI
         });
     };
 
-    const set = (id: string, key: "quantity" | "minQuantity", value: string) =>
+    const set = (id: string, key: "quantity" | "minQuantity" | "idealQuantity", value: string) =>
         setDraft((d) => d && { ...d, [id]: { ...d[id], [key]: value.replace(/\D/g, "").slice(0, 3) } });
 
     return (
@@ -62,7 +66,7 @@ export function StockCard({ deviceId, items }: { deviceId: string; items: StockI
                 <CardTitle>Stock</CardTitle>
                 <CardDescription>
                     {draft
-                        ? "Poné lo que hay ahora y con cuántas unidades querés que te avisemos."
+                        ? "Poné lo que hay, cuándo avisarte y cuántas querés que queden al reponer (ideal)."
                         : "Sube con cada reposición y baja con cada venta confirmada."}
                 </CardDescription>
                 {!draft && (
@@ -90,7 +94,7 @@ export function StockCard({ deviceId, items }: { deviceId: string; items: StockI
                                 )}
                                 <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.name}</span>
                                 {draft ? (
-                                    <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                                    <span className="flex flex-wrap items-center justify-end gap-2 text-xs text-muted-foreground">
                                         Hay
                                         <Input
                                             inputMode="numeric"
@@ -106,6 +110,14 @@ export function StockCard({ deviceId, items }: { deviceId: string; items: StockI
                                             className="w-16 text-center tabular-nums"
                                             value={draft[item.productId].minQuantity}
                                             onChange={(e) => set(item.productId, "minQuantity", e.target.value)}
+                                        />
+                                        Ideal
+                                        <Input
+                                            inputMode="numeric"
+                                            aria-label={`Cantidad ideal de ${item.name}`}
+                                            className="w-16 text-center tabular-nums"
+                                            value={draft[item.productId].idealQuantity}
+                                            onChange={(e) => set(item.productId, "idealQuantity", e.target.value)}
                                         />
                                     </span>
                                 ) : (

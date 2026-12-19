@@ -296,11 +296,26 @@ export interface StockItem {
     /** null = nunca se cargó ni se contó */
     quantity: number | null;
     minQuantity: number;
+    /** Cuántas deberían quedar después de reponer; null = sin definir */
+    idealQuantity: number | null;
     low: boolean;
 }
 
+export interface RestockStop {
+    id: string;
+    name: string;
+    description: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    /** Productos agotados */
+    soldOut: number;
+    items: { productId: string; name: string; quantity: number; low: boolean; load: number | null }[];
+}
+
+export const getRestockPlan = () => apiFetch<{ data: { tracked: boolean; stops: RestockStop[] } }>("/restock-plan");
+
 export const getStock = (id: string) => apiFetch<{ data: StockItem[] }>(`/devices/${id}/stock`);
-export const saveStock = (id: string, items: { productId: string; quantity: number; minQuantity: number }[]) =>
+export const saveStock = (id: string, items: { productId: string; quantity: number; minQuantity: number; idealQuantity: number | null }[]) =>
     apiFetch<{ data: StockItem[] }>(`/devices/${id}/stock`, { method: "PATCH", body: JSON.stringify({ items }) });
 
 export const getDevices = () => apiFetch<{ data: DeviceSummary[] }>("/devices");
