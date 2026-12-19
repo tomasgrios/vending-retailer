@@ -155,6 +155,9 @@ export default async function Page() {
                                                 {stop.soldOut > 0 ? "Urgente" : "Stock bajo"}
                                             </Badge>
                                         </div>
+                                        <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`/stock/${stop.id}`} />}>
+                                            Reponer esta máquina
+                                        </Button>
                                         <ul className="space-y-1 border-t pt-2 text-sm">
                                             {stop.items.map((item) => (
                                                 <li key={item.productId} className="flex justify-between gap-3">

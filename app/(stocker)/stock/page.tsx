@@ -22,7 +22,7 @@ export default async function Page() {
         <>
             <h1 className="text-2xl font-semibold tracking-tight">Tus máquinas</h1>
             {data.devices.length === 0 && (
-                <Card className="p-6 text-center text-sm text-muted-foreground">Todavía no te asignaron máquinas.</Card>
+                <Card className="p-6 text-center text-sm text-muted-foreground">Todavía no tenés máquinas para reponer.</Card>
             )}
             {placed.length > 0 && (
                 <>

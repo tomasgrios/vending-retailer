@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogOut, Snowflake } from "lucide-react";
+import { LayoutDashboard, LogOut, Snowflake } from "lucide-react";
 
 import { auth, signOut } from "@/auth";
 import { Button } from "@/components/ui/button";
@@ -24,12 +24,20 @@ export default async function Layout({ children }: { children: React.ReactNode }
                         <span className="block text-xs text-muted-foreground">Reposición</span>
                     </span>
                 </Link>
-                <form action={logout} className="ml-auto">
-                    <Button type="submit" variant="ghost" size="sm">
-                        <LogOut />
-                        Salir
+                {session?.retailer?.role === "stocker" ? (
+                    <form action={logout} className="ml-auto">
+                        <Button type="submit" variant="ghost" size="sm">
+                            <LogOut />
+                            Salir
+                        </Button>
+                    </form>
+                ) : (
+                    // Dueño o administrador: vuelve a su panel
+                    <Button variant="ghost" size="sm" className="ml-auto" nativeButton={false} render={<Link href="/" />}>
+                        <LayoutDashboard />
+                        Panel
                     </Button>
-                </form>
+                )}
             </header>
             <main className="flex-1 space-y-4 p-4 pb-10">{children}</main>
         </div>

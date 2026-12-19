@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { MapPinned, Boxes, ChevronRight } from "lucide-react";
+import { MapPinned, Boxes, ChevronRight, PackagePlus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -34,7 +34,11 @@ export default async function Page() {
                 }
                 action={
                     total > 0 && (
-                        <div className="flex gap-2 *:flex-1">
+                        <div className="grid grid-cols-2 gap-2 sm:flex">
+                            <Button nativeButton={false} render={<Link href="/stock" />}>
+                                <PackagePlus />
+                                Reponer
+                            </Button>
                             <Button variant="outline" nativeButton={false} render={<Link href="/map" />}>
                                 <MapPinned />
                                 Ver mapa

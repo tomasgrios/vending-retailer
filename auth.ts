@@ -86,10 +86,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             // /login siempre es accesible (muestra errores como sesión vencida)
             if (nextUrl.pathname === "/login") return true;
             if (!auth?.user) return false;
-            // Cada uno a lo suyo (el backend igual rechaza el token del otro)
+            // El repositor solo tiene la reposición (el backend igual rechaza su token en lo demás);
+            // el dueño y los administradores entran a todo, incluida la reposición
             const stocker = auth.retailer?.role === "stocker";
             const inStock = nextUrl.pathname === "/stock" || nextUrl.pathname.startsWith("/stock/");
-            if (stocker !== inStock) return Response.redirect(new URL(stocker ? "/stock" : "/", nextUrl));
+            if (stocker && !inStock) return Response.redirect(new URL("/stock", nextUrl));
             return true;
         },
     },

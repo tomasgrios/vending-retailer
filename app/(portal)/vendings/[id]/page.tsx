@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Clock, CircleDollarSign, LayoutGrid, ShoppingCart } from "lucide-react";
+import { ArrowLeft, Clock, CircleDollarSign, LayoutGrid, PackagePlus, ShoppingCart } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -77,6 +77,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                             {d.description ?? "Sin descripción"} · Alta el {formatDate(d.registeredAt)}
                         </p>
                     </div>
+                    <div className="flex flex-wrap gap-2">
+                    <Button nativeButton={false} render={<Link href={`/stock/${d.id}`} />}>
+                        <PackagePlus />
+                        Reponer
+                    </Button>
                     <DeviceEdit
                         device={{
                             id: d.id,
@@ -86,6 +91,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                         }}
                         planograms={planograms.data.map((p) => ({ id: p.id, name: p.name }))}
                     />
+                    </div>
                 </div>
             </div>
 
