@@ -34,7 +34,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     const status = TRANSACTION_STATUS_META[t.status];
     const payment = PAYMENT_STATUS_META[t.paymentStatus];
     const amount = (n: number) => formatCurrency(n, currency);
-    const { discount, charged, collected, unpaid, forgiven } = t.money;
+    const { discount, charged, collected, unpaid, forgiven, refunded } = t.money;
     // [concepto, valor, destacado]: solo aparece lo que aplica a esta venta
     const money: [string, string, boolean?][] = [
         ...(discount > 0 ? ([["Productos", amount(t.total)], ["Descuento", `- ${amount(discount)}`]] as [string, string][]) : []),
@@ -42,6 +42,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         ...(t.status === "completed" && (unpaid > 0 || forgiven > 0) ? ([["Cobrado", amount(collected)]] as [string, string][]) : []),
         ...(unpaid > 0 ? ([["Pendiente de pago", amount(unpaid)]] as [string, string][]) : []),
         ...(forgiven > 0 ? ([["Perdonado por un reclamo", amount(forgiven)]] as [string, string][]) : []),
+        ...(refunded > 0 ? ([["Devuelto al cliente", amount(refunded)]] as [string, string][]) : []),
     ];
 
     return (

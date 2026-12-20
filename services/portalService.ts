@@ -153,7 +153,7 @@ export interface TransactionDetail {
     items: { name: string; quantity: number; unitPrice: number; subtotal: number; imageUrl: string | null; stockNow: number | null }[];
     /** Suma de los productos, antes de descuentos */
     total: number;
-    money: { discount: number; charged: number; collected: number; unpaid: number; forgiven: number };
+    money: { discount: number; charged: number; collected: number; unpaid: number; forgiven: number; refunded: number };
     claim: { status: "open" | "answered" | "resolved" | "rejected" } | null;
     survey: { rating: number; foundAll: boolean; missing: string | null } | null;
     returningCustomer: boolean | null;

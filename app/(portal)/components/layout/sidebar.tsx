@@ -17,7 +17,8 @@ import {
     Package,
     Receipt,
     Route,
-    Settings,    type LucideIcon,
+    Settings,    Wallet,
+    type LucideIcon,
 } from "lucide-react";
 
 import {
@@ -52,6 +53,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
         items: [
             { title: "Tus máquinas", href: "/vendings", icon: Boxes },
             { title: "Ventas", href: "/sales", icon: Receipt },
+            { title: "Liquidaciones", href: "/billing", icon: Wallet },
             { title: "Mapa", href: "/map", icon: MapPinned },
             { title: "Reposición", href: "/restock", icon: Route },
             { title: "Repositores", href: "/stockers", icon: ClipboardCheck },

@@ -20,6 +20,7 @@ const SECTIONS: Record<string, string> = {
     products: "Productos",
     planograms: "Planogramas",
     settings: "Configuración",
+    billing: "Liquidaciones",
     support: "Soporte",
 };
 
