@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Paperclip, X } from "lucide-react";
 
+import { CameraButton } from "@/components/camera-button";
 import { EmojiPicker } from "@/components/emoji-picker";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -35,6 +36,7 @@ export function useComposer() {
                     {image ? "Cambiar foto" : "Adjuntar foto"}
                     <input type="file" accept="image/*" className="sr-only" onChange={(e) => setImage(e.target.files?.[0] ?? null)} />
                 </Label>
+                <CameraButton onPhoto={setImage} />
                 {image && (
                     <Button type="button" variant="ghost" size="sm" className="min-w-0" onClick={() => setImage(null)}>
                         <span className="max-w-32 truncate">{image.name}</span>

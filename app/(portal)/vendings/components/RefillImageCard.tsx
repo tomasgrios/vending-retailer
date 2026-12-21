@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Camera } from "lucide-react";
 
 import { uploadRefillImage } from "@/app/actions/portalActions";
+import { CameraButton } from "@/components/camera-button";
 import { Button } from "@/components/ui/button";
 import {
     Card,
@@ -60,7 +61,8 @@ export function RefillImageCard({
                         ? `Foto del ${formatDate(image.uploadedAt)}. Subí una nueva cada vez que repongas.`
                         : "Sacale una foto de frente a la máquina después de reponerla."}
                 </CardDescription>
-                <CardAction>
+                <CardAction className="flex flex-wrap justify-end gap-2">
+                    <CameraButton onPhoto={upload} disabled={pending} className="h-8 rounded-md" />
                     <Button
                         size="sm"
                         disabled={pending}
@@ -75,7 +77,7 @@ export function RefillImageCard({
                 <input
                     ref={input}
                     type="file"
-                    accept="image/jpeg,image/png,image/webp"
+                    accept="image/*"
                     className="hidden"
                     onChange={(e) => {
                         const file = e.target.files?.[0];
