@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format";
 import { TONES } from "@/lib/semantic-colors";
 import { SUPPORT_STATUS } from "@/lib/support";
+import { LinkifiedText } from "@/components/linkified-text";
 import { cn } from "@/lib/utils";
 import { orNotFound } from "@/services/apiClient";
 import { getThread } from "@/services/supportService";
@@ -45,7 +46,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                                         <img src={m.imageUrl} alt="Foto adjunta" className="max-h-72 w-full rounded-xl object-cover" />
                                     </a>
                                 )}
-                                {m.body && <p className={cn("whitespace-pre-wrap wrap-anywhere", m.imageUrl && "px-1.5")}>{m.body}</p>}
+                                {m.body && <p className={cn("whitespace-pre-wrap wrap-anywhere", m.imageUrl && "px-1.5")}><LinkifiedText text={m.body} onColor={m.author === "retailer"} /></p>}
                             </div>
                             <p className="mt-1 text-[11px] text-muted-foreground">
                                 {m.author === "staff" ? `${m.authorName} · Vending` : m.authorName} · {formatDateTime(m.createdAt)}
