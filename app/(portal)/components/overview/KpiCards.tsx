@@ -66,7 +66,7 @@ export function KpiCards({ data }: { data: Overview }) {
                 trend: "flat",
                 tone: "info",
             },
-            hint: "últimos 7 días",
+            hint: kpis.refundsLast7d > 0 ? `últimos 7 días, ya restados ${formatCurrency(kpis.refundsLast7d, currency)} devueltos` : "últimos 7 días",
             icon: CalendarRange,
         },
         {

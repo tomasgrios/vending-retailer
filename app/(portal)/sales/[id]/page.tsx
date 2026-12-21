@@ -14,7 +14,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { formatCurrency, formatDateTime } from "@/lib/format";
-import { PAYMENT_STATUS_META, TRANSACTION_STATUS_META } from "@/lib/meta";
+import { CLAIM_REASON_LABEL, CLAIM_STATUS_META, PAYMENT_STATUS_META, TRANSACTION_STATUS_META } from "@/lib/meta";
 import { TONES } from "@/lib/semantic-colors";
 import { orNotFound } from "@/services/apiClient";
 import { getProfile, getTransaction } from "@/services/portalService";
@@ -67,6 +67,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     {t.status === "completed" && (
                         <Badge variant="outline" className={TONES[payment.tone].badge}>
                             {payment.label}
+                        </Badge>
+                    )}
+                    {t.refunds.length > 0 && (
+                        <Badge variant="outline" className={TONES.info.badge}>
+                            Con devolución
                         </Badge>
                     )}
                 </div>
@@ -142,12 +147,27 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 </Card>
 
                 <div className="h-fit space-y-4">
+                {t.customer && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Cliente</CardTitle>
+                        </CardHeader>
+                        <CardContent className="text-sm">
+                            <p className="font-medium">{t.customer.name}</p>
+                            <p className="break-all text-muted-foreground">{t.customer.email}</p>
+                        </CardContent>
+                    </Card>
+                )}
                 <Card>
                     <CardHeader>
                         <CardTitle>Detalle</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <dl className="space-y-4 text-sm">
+                            <div>
+                                <dt className="text-xs text-muted-foreground">Número de transacción</dt>
+                                <dd className="font-mono text-xs break-all">{t.id}</dd>
+                            </div>
                             <div>
                                 <dt className="text-xs text-muted-foreground">Vending</dt>
                                 <dd className="font-medium">
@@ -193,9 +213,34 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 {t.claim && (
                     <Card>
                         <CardHeader>
-                            <CardTitle>Reclamo</CardTitle>
-                            <CardDescription>{CLAIM[t.claim.status]}</CardDescription>
+                            <CardTitle className="flex flex-wrap items-center gap-2">
+                                Reclamo <span className="font-mono">{t.claim.code}</span>
+                                <Badge variant="outline" className={TONES[CLAIM_STATUS_META[t.claim.status].tone].badge}>
+                                    {CLAIM_STATUS_META[t.claim.status].label}
+                                </Badge>
+                            </CardTitle>
+                            <CardDescription>
+                                {CLAIM_REASON_LABEL[t.claim.reason] ?? t.claim.reason} · {formatDateTime(t.claim.createdAt)}. {CLAIM[t.claim.status]}
+                            </CardDescription>
                         </CardHeader>
+                    </Card>
+                )}
+                {t.refunds.length > 0 && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Devoluciones</CardTitle>
+                            <CardDescription>Restan de tus ventas el día en que se hicieron.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <ul className="space-y-2 text-sm">
+                                {t.refunds.map((r) => (
+                                    <li key={r.createdAt} className="flex items-center justify-between gap-3">
+                                        <span className="text-muted-foreground">{formatDateTime(r.createdAt)} · por Vending</span>
+                                        <span className="font-semibold tabular-nums">{amount(r.amount)}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </CardContent>
                     </Card>
                 )}
                 {t.survey && (

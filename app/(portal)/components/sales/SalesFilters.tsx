@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Boxes, CalendarArrowDown, CalendarArrowUp, CircleDot, FunnelX } from "lucide-react";
+import { Boxes, CalendarArrowDown, CalendarArrowUp, CircleDot, FunnelX, MessageSquareWarning, Undo2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { FilterCombobox, FilterPeriod, FilterSearch, FilterSort } from "@/components/ui/filters";
@@ -24,7 +24,7 @@ export function SalesFilters({ devices }: { devices: { id: string; name: string 
 
     return (
         <div className="flex flex-wrap items-center gap-2">
-            <FilterSearch paramKey="search" placeholder="Buscar por código (C-...)" />
+            <FilterSearch paramKey="search" placeholder="Código, nombre o email..." />
 
             <FilterCombobox
                 title="Estado"
@@ -42,6 +42,16 @@ export function SalesFilters({ devices }: { devices: { id: string; name: string 
                 icon={Boxes}
                 paramKey="deviceId"
                 options={devices.map((d) => ({ value: d.id, label: d.name }))}
+            />
+
+            <FilterCombobox
+                title="Reclamos"
+                icon={MessageSquareWarning}
+                paramKey="flag"
+                options={[
+                    { value: "claimed", label: "Con reclamo", icon: <MessageSquareWarning className={cn("size-3.5", TONES.violet.text)} /> },
+                    { value: "refunded", label: "Con devolución", icon: <Undo2 className={cn("size-3.5", TONES.info.text)} /> },
+                ]}
             />
 
             <FilterPeriod />

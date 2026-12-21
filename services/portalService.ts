@@ -46,6 +46,18 @@ export interface TransactionRow {
     /** Solo en el historial de ventas */
     unpaid?: boolean;
     hasClaim?: boolean;
+    customer?: Buyer | null;
+    claim?: { code: string; status: ClaimStatus } | null;
+    /** Total devuelto al cliente y fecha de la última devolución */
+    refunded?: number;
+    refundedAt?: string | null;
+}
+
+export type ClaimStatus = "open" | "answered" | "resolved" | "rejected";
+/** Quien compró: el email llega enmascarado desde el server */
+export interface Buyer {
+    name: string;
+    email: string;
 }
 
 export interface Overview {
@@ -56,6 +68,8 @@ export interface Overview {
         transactionsToday: number;
         transactionsSameDayLastWeek: number;
         salesLast7d: number;
+        /** Devuelto en los últimos 7 días (ya restado de las ventas) */
+        refundsLast7d: number;
         transactionsLast7d: number;
         avgTicket7d: number;
         completed7d: number;
@@ -154,7 +168,9 @@ export interface TransactionDetail {
     /** Suma de los productos, antes de descuentos */
     total: number;
     money: { discount: number; charged: number; collected: number; unpaid: number; forgiven: number; refunded: number };
-    claim: { status: "open" | "answered" | "resolved" | "rejected" } | null;
+    claim: { code: string; status: ClaimStatus; reason: string; createdAt: string } | null;
+    refunds: { amount: number; createdAt: string }[];
+    customer: Buyer | null;
     survey: { rating: number; foundAll: boolean; missing: string | null } | null;
     returningCustomer: boolean | null;
     doorSeconds: number | null;
@@ -199,6 +215,8 @@ export interface Pagination {
 }
 
 export interface TransactionFilters {
+    /** "claimed", "refunded" (separados por coma) */
+    flag?: string;
     page?: number;
     limit?: number;
     /** Uno o varios estados separados por coma */

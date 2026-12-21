@@ -32,3 +32,19 @@ export const PAYMENT_STATUS_META: Record<PaymentStatus, { label: string; tone: T
 export const CATEGORY_LABEL: Record<ProductCategory, string> = Object.fromEntries(
     PRODUCT_CATEGORIES.map((c) => [c.value, c.label]),
 ) as Record<ProductCategory, string>;
+
+/** Estado de un reclamo, como se le cuenta al comercio. */
+export const CLAIM_STATUS_META = {
+    open: { label: "En revisión", tone: "warning" },
+    answered: { label: "Respondido", tone: "info" },
+    resolved: { label: "Resuelto", tone: "success" },
+    rejected: { label: "Cerrado sin cambios", tone: "neutral" },
+} as const;
+
+export const CLAIM_REASON_LABEL: Record<string, string> = {
+    overcharged: "Le cobraron de más",
+    not_taken: "Le cobraron algo que no se llevó",
+    did_not_open: "La puerta no abrió",
+    bad_product: "Producto en mal estado",
+    other: "Otro motivo",
+};

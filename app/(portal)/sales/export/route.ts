@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { formatDateTime } from "@/lib/format";
-import { PAYMENT_STATUS_META, TRANSACTION_STATUS_META } from "@/lib/meta";
+import { CLAIM_STATUS_META, PAYMENT_STATUS_META, TRANSACTION_STATUS_META } from "@/lib/meta";
 import { periodRange } from "@/lib/period";
 import { getTransactions } from "@/services/portalService";
 
@@ -21,6 +21,7 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     const query = {
         status: params.get("status") ?? undefined,
+        flag: params.get("flag") ?? undefined,
         deviceId: params.get("deviceId") ?? undefined,
         search: params.get("search") ?? undefined,
         sort: params.get("sort") ?? undefined,
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
     };
 
     // Separador ";" y BOM: así Excel en español abre columnas y acentos bien
-    const lines = [["Código", "Fecha", "Vending", "Productos", "Unidades", "Total", "Estado", "Pago"].join(";")];
+    const lines = [["Código", "Fecha", "Vending", "Productos", "Unidades", "Total", "Estado", "Pago", "Número de transacción", "Cliente", "Email", "Devuelto", "Fecha devolución", "Reclamo", "Estado del reclamo"].join(";")];
     for (let page = 1; page <= MAX_PAGES; page++) {
         const { data, pagination } = await getTransactions({ ...query, page, limit: PAGE });
         for (const row of data) {
@@ -42,6 +43,13 @@ export async function GET(request: Request) {
                     String(row.total).replace(".", ","),
                     TRANSACTION_STATUS_META[row.status].label,
                     row.status === "completed" ? PAYMENT_STATUS_META[row.paymentStatus].label : "",
+                    row.id,
+                    row.customer?.name ?? "",
+                    row.customer?.email ?? "",
+                    row.refunded ? String(row.refunded).replace(".", ",") : "",
+                    row.refundedAt ? formatDateTime(row.refundedAt) : "",
+                    row.claim?.code ?? "",
+                    row.claim ? CLAIM_STATUS_META[row.claim.status].label : "",
                 ]
                     .map(cell)
                     .join(";"),

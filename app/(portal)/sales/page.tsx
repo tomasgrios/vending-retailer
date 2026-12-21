@@ -18,6 +18,7 @@ interface SearchParams {
     limit?: string;
     search?: string;
     status?: string;
+    flag?: string;
     deviceId?: string;
     period?: string;
     sort?: string;
@@ -34,6 +35,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
             page,
             limit,
             status: sp.status,
+            flag: sp.flag,
             deviceId: sp.deviceId,
             search: sp.search,
             sort: sp.sort,
@@ -44,7 +46,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         getOverview(),
     ]);
     const { data: rows, pagination } = transactions;
-    const filtered = Boolean(sp.search || sp.status || sp.deviceId || sp.period);
+    const filtered = Boolean(sp.search || sp.status || sp.flag || sp.deviceId || sp.period);
 
     const exportQuery = new URLSearchParams(
         Object.entries(sp).filter(([key, value]) => value && key !== "page" && key !== "limit") as [string, string][],

@@ -141,6 +141,11 @@ export function SalesTable({
                                             {payment.label}
                                         </Badge>
                                     )}
+                                    {Boolean(row.refunded) && (
+                                        <Badge variant="outline" className={TONES.info.badge}>
+                                            Con devolución
+                                        </Badge>
+                                    )}
                                 </div>
                             </TableCell>
                             <TableCell

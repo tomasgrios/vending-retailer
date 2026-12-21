@@ -94,6 +94,7 @@ export function SalesList({
                                             <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                                                 <span className="tabular-nums">{hour.format(new Date(row.createdAt))} h</span>
                                                 <span>{row.code}</span>
+                                                {row.customer && <span className="truncate">{row.customer.name}</span>}
                                                 {row.device && (
                                                     <span className="flex items-center gap-1">
                                                         <Boxes className="size-3" />
@@ -103,11 +104,16 @@ export function SalesList({
                                                 <span>{row.units === 1 ? "1 unidad" : `${row.units} unidades`}</span>
                                             </span>
                                         </span>
-                                        {(row.hasClaim || row.unpaid) && (
+                                        {(row.hasClaim || row.unpaid || Boolean(row.refunded)) && (
                                             <span className="flex shrink-0 flex-col items-end gap-1">
                                                 {row.hasClaim && (
                                                     <Badge variant="outline" className={TONES.violet.badge}>
-                                                        Reclamo
+                                                        {row.claim ? `Reclamo ${row.claim.code}` : "Reclamo"}
+                                                    </Badge>
+                                                )}
+                                                {Boolean(row.refunded) && (
+                                                    <Badge variant="outline" className={TONES.info.badge}>
+                                                        Devuelto {formatCurrency(row.refunded!, currency)}
                                                     </Badge>
                                                 )}
                                                 {row.unpaid && (
