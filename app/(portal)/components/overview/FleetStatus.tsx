@@ -15,10 +15,10 @@ export function FleetStatus({ fleet }: { fleet: Overview["fleet"] }) {
     return (
         <Card className="min-w-0">
             <CardHeader>
-                <CardTitle>Cómo están tus máquinas</CardTitle>
+                <CardTitle>Estado de las máquinas</CardTitle>
                 <CardDescription>
                     {total === 0
-                        ? "Todavía no tenés máquinas asignadas."
+                        ? "Sin máquinas asignadas."
                         : `${fleet.online} de ${total} funcionando`}
                 </CardDescription>
             </CardHeader>

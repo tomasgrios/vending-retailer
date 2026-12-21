@@ -56,8 +56,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         <div className="space-y-6">
             <PageHeader
                 icon={Receipt}
-                title="Tus ventas"
-                description="Todo lo que se vendió en tus máquinas."
+                title="Ventas"
+                description="Historial de ventas."
                 action={
                     <Button
                         nativeButton={false}
@@ -78,7 +78,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
             <SalesList
                 rows={rows}
                 currency={profile.data.currency}
-                emptyText={filtered ? "Ninguna venta coincide con los filtros." : "Todavía no hay ventas para mostrar."}
+                emptyText={filtered ? "Ninguna venta coincide con los filtros." : "Sin ventas."}
             />
 
             {pagination.total > 0 && (

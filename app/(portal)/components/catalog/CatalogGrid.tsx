@@ -14,7 +14,7 @@ export function CatalogGrid({ items, currency }: { items: CatalogItem[]; currenc
     if (items.length === 0) {
         return (
             <div className="flex h-28 items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
-                Este planograma todavía no tiene productos.
+                Planograma sin productos.
             </div>
         );
     }

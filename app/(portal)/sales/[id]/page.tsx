@@ -19,13 +19,6 @@ import { TONES } from "@/lib/semantic-colors";
 import { orNotFound } from "@/services/apiClient";
 import { getProfile, getTransaction } from "@/services/portalService";
 
-const CLAIM = {
-    open: "El cliente reclamó y lo estamos revisando.",
-    answered: "Le respondimos al cliente.",
-    resolved: "Resuelto a favor o con respuesta al cliente.",
-    rejected: "Se cerró sin cambios en la compra.",
-};
-
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
     const [res, profile] = await Promise.all([orNotFound(getTransaction(id)), getProfile()]);
@@ -41,8 +34,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         ["Total", amount(charged), true],
         ...(t.status === "completed" && (unpaid > 0 || forgiven > 0) ? ([["Cobrado", amount(collected)]] as [string, string][]) : []),
         ...(unpaid > 0 ? ([["Pendiente de pago", amount(unpaid)]] as [string, string][]) : []),
-        ...(forgiven > 0 ? ([["Perdonado por un reclamo", amount(forgiven)]] as [string, string][]) : []),
-        ...(refunded > 0 ? ([["Devuelto al cliente", amount(refunded)]] as [string, string][]) : []),
+        ...(forgiven > 0 ? ([["Bonificado por reclamo", amount(forgiven)]] as [string, string][]) : []),
+        ...(refunded > 0 ? ([["Devolución", amount(refunded)]] as [string, string][]) : []),
     ];
 
     return (
@@ -81,8 +74,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <Alert className={TONES.info.badge}>
                     <Info />
                     <AlertDescription className={TONES.info.text}>
-                        Esta venta todavía se está procesando. Se confirma (y se cobra) cuando
-                        termina la revisión.
+                        Venta en revisión. El cobro se confirma al finalizar.
                     </AlertDescription>
                 </Alert>
             )}
@@ -91,7 +83,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <Card className="min-w-0 lg:col-span-2">
                     <CardHeader>
                         <CardTitle>Productos</CardTitle>
-                        <CardDescription>Lo que se llevó el cliente</CardDescription>
+                        <CardDescription>Detalle de la compra</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <Table>
@@ -119,7 +111,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                                                 <span className="min-w-0 whitespace-normal">
                                                     {item.name}
                                                     {item.stockNow !== null && (
-                                                        <span className="block text-xs font-normal text-muted-foreground">Hoy quedan {item.stockNow}</span>
+                                                        <span className="block text-xs font-normal text-muted-foreground">Stock actual: {item.stockNow}</span>
                                                     )}
                                                 </span>
                                             </span>
@@ -187,7 +179,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                             <div>
                                 <dt className="text-xs text-muted-foreground">Confirmada</dt>
                                 <dd className="font-medium">
-                                    {t.finalizedAt ? formatDateTime(t.finalizedAt) : "Todavía no"}
+                                    {t.finalizedAt ? formatDateTime(t.finalizedAt) : "Pendiente"}
                                 </dd>
                             </div>
                             <div>
@@ -196,14 +188,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                             </div>
                             {t.doorSeconds !== null && (
                                 <div>
-                                    <dt className="text-xs text-muted-foreground">Puerta abierta</dt>
-                                    <dd className="font-medium">{t.doorSeconds} segundos</dd>
+                                    <dt className="text-xs text-muted-foreground">Tiempo de apertura</dt>
+                                    <dd className="font-medium">{t.doorSeconds} s</dd>
                                 </div>
                             )}
                             {t.returningCustomer !== null && (
                                 <div>
-                                    <dt className="text-xs text-muted-foreground">Cliente</dt>
-                                    <dd className="font-medium">{t.returningCustomer ? "Ya había comprado" : "Primera compra"}</dd>
+                                    <dt className="text-xs text-muted-foreground">Tipo de cliente</dt>
+                                    <dd className="font-medium">{t.returningCustomer ? "Recurrente" : "Nuevo"}</dd>
                                 </div>
                             )}
                         </dl>
@@ -220,7 +212,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                                 </Badge>
                             </CardTitle>
                             <CardDescription>
-                                {CLAIM_REASON_LABEL[t.claim.reason] ?? t.claim.reason} · {formatDateTime(t.claim.createdAt)}. {CLAIM[t.claim.status]}
+                                {CLAIM_REASON_LABEL[t.claim.reason] ?? t.claim.reason} · {formatDateTime(t.claim.createdAt)}
                             </CardDescription>
                         </CardHeader>
                     </Card>
@@ -229,13 +221,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     <Card>
                         <CardHeader>
                             <CardTitle>Devoluciones</CardTitle>
-                            <CardDescription>Restan de tus ventas el día en que se hicieron.</CardDescription>
+                            <CardDescription>Se descuentan de las ventas en la fecha de la devolución.</CardDescription>
                         </CardHeader>
                         <CardContent>
                             <ul className="space-y-2 text-sm">
                                 {t.refunds.map((r) => (
                                     <li key={r.createdAt} className="flex items-center justify-between gap-3">
-                                        <span className="text-muted-foreground">{formatDateTime(r.createdAt)} · por Vending</span>
+                                        <span className="text-muted-foreground">{formatDateTime(r.createdAt)} · Vending</span>
                                         <span className="font-semibold tabular-nums">{amount(r.amount)}</span>
                                     </li>
                                 ))}
@@ -255,7 +247,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                                 ))}
                             </div>
                             <p className="text-muted-foreground">
-                                {t.survey.foundAll ? "Encontró todo lo que buscaba." : t.survey.missing ? `Le faltó: ${t.survey.missing}` : "No encontró todo lo que buscaba."}
+                                {t.survey.foundAll ? "Encontró todo" : t.survey.missing ? `Faltante: ${t.survey.missing}` : "No encontró todo"}
                             </p>
                         </CardContent>
                     </Card>

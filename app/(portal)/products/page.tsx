@@ -61,7 +61,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
                     <EmptyState
                         icon={Package}
                         tone="success"
-                        title="Todavía no cargaste ningún producto"
+                        title="Sin productos"
                         description="Sumá tu primer producto con foto y nombre para poder ponerle precio y venderlo en tus máquinas."
                         action={<ProductCreate />}
                     />

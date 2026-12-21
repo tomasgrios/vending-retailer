@@ -35,7 +35,7 @@ export default async function Page() {
         <div className="space-y-6">
             <PageHeader
                 icon={MapPinned}
-                title="Mapa de tus máquinas"
+                title="Mapa de máquinas"
                 description="Dónde están y cómo están ahora."
                 action={
                     <Button nativeButton={false} render={<Link href="/restock" />}>
@@ -50,8 +50,8 @@ export default async function Page() {
                     {missing > 0 && (
                         <p className="mt-2 text-xs text-muted-foreground">
                             {missing === 1
-                                ? "1 máquina todavía no tiene ubicación cargada."
-                                : `${missing} máquinas todavía no tienen ubicación cargada.`}
+                                ? "1 máquina sin ubicación."
+                                : `${missing} máquinas sin ubicación.`}
                         </p>
                     )}
                 </div>

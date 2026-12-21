@@ -24,7 +24,7 @@ export default async function Page() {
                     <Summary totals={data.pending} commissionPercent={data.terms.commissionPercent} currency={currency} />
                     {data.awaitingCustomer > 0 && (
                         <p className="text-xs text-muted-foreground">
-                            Hay {formatCurrency(data.awaitingCustomer, currency)} que tus clientes todavía no pagaron. Se suman cuando paguen.
+                            Pendiente de cobro: {formatCurrency(data.awaitingCustomer, currency)}. Se incluye cuando se cobre.
                         </p>
                     )}
                     <p className="text-xs text-muted-foreground">
@@ -36,7 +36,7 @@ export default async function Page() {
 
                 <Card className="gap-2 p-5">
                     <h2 className="font-semibold">Anteriores</h2>
-                    {data.payouts.length === 0 && <p className="text-sm text-muted-foreground">Todavía no hubo liquidaciones.</p>}
+                    {data.payouts.length === 0 && <p className="text-sm text-muted-foreground">Sin liquidaciones.</p>}
                     <ul className="divide-y">
                         {data.payouts.map((p) => (
                             <li key={p.id}>

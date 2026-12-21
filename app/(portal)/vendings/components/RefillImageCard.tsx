@@ -97,7 +97,7 @@ export function RefillImageCard({
                     <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed p-6">
                         <VendingPlaceholder className="h-56 text-muted-foreground" />
                         <p className="text-sm text-muted-foreground">
-                            Todavía no cargaste ninguna foto.
+                            Sin foto cargada.
                         </p>
                     </div>
                 )}

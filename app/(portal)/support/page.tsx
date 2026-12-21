@@ -23,7 +23,7 @@ export default async function Page() {
             <NewThread devices={devices.data.map((d) => ({ id: d.id, name: d.name }))} />
 
             {data.threads.length === 0 ? (
-                <EmptyState icon={MessagesSquare} tone="info" title="Todavía no hay consultas" description="Cuando necesites algo, escribinos desde acá." />
+                <EmptyState icon={MessagesSquare} tone="info" title="Sin consultas" description="Cuando necesites algo, escribinos desde acá." />
             ) : (
                 <ul className="space-y-2">
                     {data.threads.map((t) => (

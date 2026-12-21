@@ -28,7 +28,7 @@ export default async function Page() {
                 <EmptyState
                     icon={LayoutGrid}
                     tone="violet"
-                    title="Todavía no armaste ningún planograma"
+                    title="Sin planogramas"
                     description="Un planograma es la lista de productos con sus precios que después asignás a tus máquinas. Armá el primero."
                     action={<PlanogramCreate />}
                 />
@@ -77,7 +77,7 @@ export default async function Page() {
                                         <div className="flex flex-wrap gap-1.5">
                                             {p.devices.length === 0 ? (
                                                 <span className="text-xs text-muted-foreground">
-                                                    Todavía no lo usa ninguna máquina
+                                                    Sin máquinas asignadas
                                                 </span>
                                             ) : (
                                                 p.devices.map((d) => (

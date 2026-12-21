@@ -118,7 +118,7 @@ export function SalesList({
                                                 )}
                                                 {row.unpaid && (
                                                     <Badge variant="outline" className={TONES.warning.badge}>
-                                                        Sin cobrar
+                                                        Pago pendiente
                                                     </Badge>
                                                 )}
                                             </span>

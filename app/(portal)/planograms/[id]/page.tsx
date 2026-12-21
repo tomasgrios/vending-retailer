@@ -54,7 +54,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <CardContent className="flex flex-wrap gap-2">
                     {p.devices.length === 0 ? (
                         <span className="text-sm text-muted-foreground">
-                            No está asignado a ningún vending todavía.
+                            Sin vendings asignados.
                         </span>
                     ) : (
                         p.devices.map((d) => (

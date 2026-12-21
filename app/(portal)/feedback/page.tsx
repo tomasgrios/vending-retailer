@@ -101,7 +101,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
                     </div>
                 </div>
                 {comments.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">Todavía no hay opiniones para mostrar.</p>
+                    <p className="text-sm text-muted-foreground">Sin opiniones.</p>
                 ) : (
                     <ul className="divide-y divide-border">
                         {comments.map((c) => (

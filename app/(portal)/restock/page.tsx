@@ -70,7 +70,7 @@ export default async function Page() {
                 <EmptyState
                     icon={PackageCheck}
                     tone={tracked ? "success" : "info"}
-                    title={tracked ? "No hay nada para reponer" : "Todavía no hay stock cargado"}
+                    title={tracked ? "No hay nada para reponer" : "Sin stock cargado"}
                     description={
                         tracked
                             ? "Ningún producto llegó al mínimo en tus máquinas."

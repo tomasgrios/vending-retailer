@@ -125,7 +125,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                             <CardDescription>
                                 {d.planogram
                                     ? `Planograma activo: ${d.planogram.name}`
-                                    : "Este vending todavía no tiene un planograma asignado."}
+                                    : "Sin planograma asignado."}
                             </CardDescription>
                             {d.planogram && (
                                 <CardAction>

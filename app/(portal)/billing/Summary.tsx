@@ -6,7 +6,7 @@ export function Summary({ totals, commissionPercent, currency }: { totals: Total
     const rows: [string, number][] = [
         [totals.salesCount === 1 ? "1 venta" : `${totals.salesCount} ventas`, totals.gross],
         ["Descuentos a tu cargo", -totals.discounts],
-        ["Perdonado por reclamos", -totals.forgiven],
+        ["Bonificaciones por reclamos", -totals.forgiven],
         ["Devoluciones", -totals.refunds],
         [`Comisión (${commissionPercent}%)`, -totals.commission],
     ];

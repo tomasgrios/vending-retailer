@@ -28,7 +28,7 @@ export function SalesTable({
     rows,
     currency,
     showDevice = true,
-    emptyText = "Todavía no hay ventas para mostrar.",
+    emptyText = "Sin ventas.",
 }: {
     rows: TransactionRow[];
     currency: string;

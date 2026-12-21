@@ -30,7 +30,7 @@ export default async function Page() {
                 title="Tus máquinas"
                 description={
                     total === 0
-                        ? "Acá vas a ver todas tus máquinas expendedoras."
+                        ? "Máquinas expendedoras asignadas."
                         : `${total} ${total === 1 ? "máquina" : "máquinas"} · ${online} funcionando ahora`
                 }
                 action={
@@ -59,7 +59,7 @@ export default async function Page() {
                 <EmptyState
                     icon={Boxes}
                     tone="info"
-                    title="Todavía no tenés máquinas"
+                    title="Sin máquinas"
                     description="Cuando Vending te asigne una máquina, la vas a ver acá con sus ventas y su estado."
                 />
             ) : (
@@ -112,7 +112,7 @@ export default async function Page() {
                                                 <p className="truncate text-xs text-muted-foreground">
                                                     {d.refillImage
                                                         ? `Repuesta ${timeAgo(d.refillImage.uploadedAt)}`
-                                                        : "Todavía sin foto de reposición"}
+                                                        : "Sin foto de reposición"}
                                                 </p>
                                             </div>
 

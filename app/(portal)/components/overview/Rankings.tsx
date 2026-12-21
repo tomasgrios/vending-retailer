@@ -24,7 +24,7 @@ export function TopProducts({ data }: { data: Overview }) {
             </CardHeader>
             <CardContent>
                 {data.topProducts.length === 0 ? (
-                    <Empty text="Todavía no hay ventas esta semana." />
+                    <Empty text="Sin ventas esta semana." />
                 ) : (
                     <ul className="space-y-4">
                         {data.topProducts.map((p) => (
@@ -56,7 +56,7 @@ export function TopDevices({ data }: { data: Overview }) {
             </CardHeader>
             <CardContent>
                 {data.topDevices.length === 0 ? (
-                    <Empty text="Todavía no hay actividad esta semana." />
+                    <Empty text="Sin actividad esta semana." />
                 ) : (
                     <ul className="space-y-4">
                         {data.topDevices.map((d) => (

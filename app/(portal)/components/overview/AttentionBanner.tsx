@@ -67,7 +67,7 @@ export function AttentionBanner({ data, lowStock }: { data: Overview; lowStock: 
                 )}
             >
                 <CircleCheck className="size-5 shrink-0" />
-                Todo en orden: tus máquinas están funcionando.
+                Todas las máquinas operativas.
             </div>
         );
     }

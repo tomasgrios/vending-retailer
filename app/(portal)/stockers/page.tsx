@@ -13,13 +13,13 @@ export default async function Page() {
 
     return (
         <div className="space-y-6">
-            <PageHeader icon={ClipboardCheck} title="Repositores" description="Quién repone tus máquinas y cuándo lo hizo." />
+            <PageHeader icon={ClipboardCheck} title="Repositores" description="Visitas de reposición." />
             <StockerManager stockers={stockers.data} devices={devices.data.map((d) => ({ id: d.id, name: d.name }))} />
 
             <Card className="gap-3 p-5">
                 <h2 className="font-semibold">Últimas visitas</h2>
                 {visits.data.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">Todavía no hubo visitas.</p>
+                    <p className="text-sm text-muted-foreground">Sin visitas.</p>
                 ) : (
                     <ul className="divide-y divide-border">
                         {visits.data.map((v) => (
