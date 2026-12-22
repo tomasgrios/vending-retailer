@@ -232,7 +232,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                                             {a.after.length ? a.after.map((x) => `${x.name} ×${x.quantity}`).join(", ") : "sin productos"}
                                         </p>
                                         <p className="text-xs text-muted-foreground">
-                                            {formatDateTime(a.createdAt)} · {amount(a.difference)} menos
+                                            {formatDateTime(a.createdAt)} · {a.difference >= 0 ? `${amount(a.difference)} menos` : `${amount(-a.difference)} más`}
                                         </p>
                                     </li>
                                 ))}
