@@ -143,6 +143,54 @@ export interface CatalogItem {
     price: number;
 }
 
+export interface Insights {
+    days: number;
+    currency: string;
+    kpis: {
+        sales: number;
+        prevSales: number;
+        refunded: number;
+        prevRefunded: number;
+        netSales: number;
+        prevNetSales: number;
+        orders: number;
+        prevOrders: number;
+        avgTicket: number;
+        prevAvgTicket: number;
+        customers: number;
+        returningCustomers: number;
+        returningRate: number | null;
+        claims: number;
+        prevClaims: number;
+        claimRate: number | null;
+        refundCount: number;
+        ratingAvg: number | null;
+        ratingCount: number;
+        foundAllRate: number | null;
+    };
+    daily: { day: string; sales: number; refunds: number; orders: number }[];
+    topProducts: { name: string; units: number; sales: number }[];
+    devices: { id: string; name: string; sales: number; orders: number; refunds: number; claims: number }[];
+    claimReasons: { reason: string; count: number }[];
+    feedback: { rating: number; missing: string | null; wish: string | null; createdAt: string }[];
+    /** Solo en el portal del comercio */
+    stockCover?: { deviceId: string; deviceName: string; productName: string; quantity: number; perDay: number; daysLeft: number }[];
+    unsold?: string[];
+    unsoldCount?: number;
+    /** Solo en operaciones */
+    business?: {
+        commission: number;
+        debtTotal: number;
+        debtCount: number;
+        collected: number;
+        helpRequests: number;
+        corrections: { count: number; amount: number };
+        leads: { total: number; new: number; contacted: number; won: number; lost: number; conversion: number | null };
+        retailers: { id: string; name: string; sales: number; orders: number; refunds: number; claims: number; commission: number }[];
+        reviewers: { name: string; reviewed: number; corrected: number }[];
+    };
+}
+
 export interface DeviceDetail {
     id: string;
     qrCode: string | null;
@@ -426,3 +474,5 @@ export const updateDevice = (id: string, payload: DevicePayload) =>
         method: "PATCH",
         body: JSON.stringify(payload),
     });
+
+export const getInsights = (days: number) => apiFetch<{ data: Insights }>("/analytics", { query: { days } });

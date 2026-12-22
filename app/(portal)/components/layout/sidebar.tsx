@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
     Boxes,
+    ChartColumn,
     ChartNoAxesCombined,
     ChevronLeft,
     ChevronRight,
@@ -45,6 +46,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
         label: "General",
         items: [
             { title: "Resumen", href: "/", icon: ChartNoAxesCombined },
+            { title: "Analítica", href: "/analytics", icon: ChartColumn },
             { title: "Soporte", href: "/support", icon: MessagesSquare },
         ],
     },

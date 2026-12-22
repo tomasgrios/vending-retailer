@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft, Download, Pencil, Printer } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,15 +34,25 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                         <h1 className="text-2xl font-semibold tracking-tight">{p.name}</h1>
                         <p className="text-sm text-muted-foreground">{p.description ?? "Sin descripción"}</p>
                     </div>
-                    <Button
-                        nativeButton={false}
-                        render={
-                            <Link href={`/planograms/${p.id}/edit`}>
-                                <Pencil />
-                                Editar planograma
-                            </Link>
-                        }
-                    />
+                    <div className="flex flex-wrap gap-2">
+                        <Button variant="outline" nativeButton={false} render={<a href={`/planograms/${p.id}/export`} download />}>
+                            <Download />
+                            Exportar CSV
+                        </Button>
+                        <Button variant="outline" nativeButton={false} render={<a href={`/print/planograms/${p.id}`} target="_blank" rel="noopener noreferrer" />}>
+                            <Printer />
+                            Imprimir lista
+                        </Button>
+                        <Button
+                            nativeButton={false}
+                            render={
+                                <Link href={`/planograms/${p.id}/edit`}>
+                                    <Pencil />
+                                    Editar planograma
+                                </Link>
+                            }
+                        />
+                    </div>
                 </div>
             </div>
 
