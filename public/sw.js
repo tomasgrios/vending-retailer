@@ -17,7 +17,7 @@ self.addEventListener("push", (event) => {
             body: data.body || "",
             icon: "/pwa-icon/192",
             // Ícono de la barra de estado (Android): sin esto se ve una campana genérica
-            badge: "/badge.png",
+            badge: "/badge.png?v=2",
             // Misma etiqueta = reemplaza a la anterior (no se acumulan avisos repetidos)
             tag: data.tag,
             // Solo rutas del propio portal
