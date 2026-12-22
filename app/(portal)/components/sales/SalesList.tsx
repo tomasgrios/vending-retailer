@@ -104,12 +104,15 @@ export function SalesList({
                                                 <span>{row.units === 1 ? "1 unidad" : `${row.units} unidades`}</span>
                                             </span>
                                         </span>
-                                        {(row.hasClaim || row.unpaid || Boolean(row.refunded)) && (
+                                        {(row.hasClaim || row.unpaid || row.corrected || Boolean(row.refunded)) && (
                                             <span className="flex shrink-0 flex-col items-end gap-1">
                                                 {row.hasClaim && (
                                                     <Badge variant="outline" className={TONES.violet.badge}>
                                                         {row.claim ? `Reclamo ${row.claim.code}` : "Reclamo"}
                                                     </Badge>
+                                                )}
+                                                {row.corrected && (
+                                                    <Badge variant="outline" className={TONES.violet.badge} title={row.correction ?? undefined}>Corregida</Badge>
                                                 )}
                                                 {Boolean(row.refunded) && (
                                                     <Badge variant="outline" className={TONES.info.badge}>

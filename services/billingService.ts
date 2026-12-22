@@ -25,6 +25,7 @@ export interface SaleLine {
     device: string | null;
     date: string | null;
     amount: number;
+    corrected?: boolean;
 }
 
 export interface Billing {

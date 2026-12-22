@@ -51,6 +51,9 @@ export interface TransactionRow {
     /** Total devuelto al cliente y fecha de la última devolución */
     refunded?: number;
     refundedAt?: string | null;
+    /** Se corrigió el cobro de la compra (cambio de productos) */
+    corrected?: boolean;
+    correction?: string | null;
 }
 
 export type ClaimStatus = "open" | "answered" | "resolved" | "rejected";

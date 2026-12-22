@@ -51,6 +51,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                                     {s.device}
                                     {s.date && ` · ${formatDateTime(s.date)}`}
                                 </span>
+                                {s.corrected && <Badge variant="outline" className={TONES.violet.badge}>Corregida</Badge>}
                                 <span className="ml-auto tabular-nums">{formatCurrency(s.amount, currency)}</span>
                             </Link>
                         </li>
