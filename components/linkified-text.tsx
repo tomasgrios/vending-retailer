@@ -21,7 +21,7 @@ export function LinkifiedText({ text, onColor = false }: { text: string; onColor
                     href={/^https?:/i.test(url) ? url : `https://${url}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={cn("font-medium break-all underline underline-offset-2 hover:opacity-80", !onColor && "text-blue-700 dark:text-blue-400")}
+                    className={cn("font-medium wrap-anywhere underline underline-offset-2 hover:opacity-80", !onColor && "text-blue-700 dark:text-blue-400")}
                 >
                     {url}
                 </a>
