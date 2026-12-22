@@ -217,6 +217,29 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                         </CardHeader>
                     </Card>
                 )}
+                {t.adjustments.length > 0 && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Compra corregida</CardTitle>
+                            <CardDescription>Se corrigió después de un reclamo del cliente. Los totales ya reflejan el cambio.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <ul className="space-y-3 text-sm">
+                                {t.adjustments.map((a) => (
+                                    <li key={a.createdAt} className="space-y-0.5">
+                                        <p>
+                                            {a.before.map((b) => `${b.name} ×${b.quantity}`).join(", ")} <span className="text-muted-foreground">→</span>{" "}
+                                            {a.after.length ? a.after.map((x) => `${x.name} ×${x.quantity}`).join(", ") : "sin productos"}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground">
+                                            {formatDateTime(a.createdAt)} · {amount(a.difference)} menos
+                                        </p>
+                                    </li>
+                                ))}
+                            </ul>
+                        </CardContent>
+                    </Card>
+                )}
                 {t.refunds.length > 0 && (
                     <Card>
                         <CardHeader>

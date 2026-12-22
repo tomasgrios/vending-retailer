@@ -66,6 +66,12 @@ export default async function Page() {
                                             {DEVICE_STATUS_META[d.status].label}
                                         </Badge>
                                     </div>
+                                    {d.address && <p className="truncate text-xs text-muted-foreground">{d.address}</p>}
+                                    {d.latitude == null && (
+                                        <Badge variant="outline" className={`w-fit ${TONES.warning.badge}`}>
+                                            Sin ubicar: tocá para ubicarla
+                                        </Badge>
+                                    )}
                                     <p className="text-xs text-muted-foreground">
                                         {formatCurrency(d.sales30d, profile.data.currency)} en los últimos 30 días
                                     </p>

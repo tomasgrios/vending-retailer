@@ -27,6 +27,7 @@ import {
 import { CatalogGrid } from "../../components/catalog/CatalogGrid";
 import { SalesTable } from "../../components/sales/SalesTable";
 import { DeviceEdit } from "../components/DeviceEdit";
+import { LocationCard } from "../components/LocationCard";
 import { QrCodeRow } from "../components/QrCodeRow";
 import { RefillImageCard } from "../components/RefillImageCard";
 import { StockCard } from "../components/StockCard";
@@ -150,6 +151,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     </Card>
                 </div>
             </div>
+
+            <LocationCard deviceId={d.id} initial={{ latitude: d.latitude, longitude: d.longitude, address: d.address ?? "" }} />
 
             {stock.data.length > 0 && <StockCard deviceId={d.id} items={stock.data} />}
 

@@ -9,6 +9,8 @@ import {
     createProduct as createProductApi,
     getSeries as getSeriesFromApi,
     updateDevice as updateDeviceApi,
+    searchAddress as searchAddressApi,
+    reverseAddress as reverseAddressApi,
     saveStock,
     fetchRemoteImage,
     updatePlanogram as updatePlanogramApi,
@@ -138,4 +140,16 @@ export async function updateDevice(id: string, payload: DevicePayload) {
         revalidatePath("/");
     }
     return result.success ? { success: true as const, data: result.data.data } : result;
+}
+
+/** Lugares que coinciden con una dirección escrita. */
+export async function searchAddress(text: string) {
+    const result = await run(() => searchAddressApi(text), "No se pudo buscar la dirección");
+    return result.success ? { success: true as const, results: result.data.data.results } : result;
+}
+
+/** Dirección de un punto del mapa. */
+export async function reverseAddress(latitude: number, longitude: number) {
+    const result = await run(() => reverseAddressApi(latitude, longitude), "No se pudo obtener la dirección");
+    return result.success ? { success: true as const, address: result.data.data.address } : result;
 }

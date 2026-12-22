@@ -116,6 +116,7 @@ export interface DeviceSummary {
     id: string;
     name: string;
     latitude: number | null;
+    address?: string | null;
     longitude: number | null;
     description: string | null;
     status: DeviceStatus;
@@ -147,6 +148,9 @@ export interface DeviceDetail {
     qrCode: string | null;
     name: string;
     description: string | null;
+    address: string | null;
+    latitude: number | null;
+    longitude: number | null;
     status: DeviceStatus;
     lastHeartbeat: string | null;
     registeredAt: string;
@@ -157,6 +161,8 @@ export interface DeviceDetail {
 }
 
 export interface TransactionDetail {
+    /** Correcciones hechas a la compra después de un reclamo */
+    adjustments: { createdAt: string; difference: number; before: { name: string; quantity: number }[]; after: { name: string; quantity: number }[] }[];
     id: string;
     code: string;
     status: TransactionStatus;
@@ -259,7 +265,20 @@ export interface DevicePayload {
     name?: string;
     description?: string;
     planogramId?: string | null;
+    /** Ubicación: van juntas; null/null la borra */
+    latitude?: number | null;
+    longitude?: number | null;
+    address?: string;
 }
+
+export interface Place {
+    label: string;
+    latitude: number;
+    longitude: number;
+}
+
+export const searchAddress = (q: string) => apiFetch<{ data: { results: Place[] } }>("/geocode", { query: { q } });
+export const reverseAddress = (lat: number, lng: number) => apiFetch<{ data: { address: string } }>("/geocode/reverse", { query: { lat, lng } });
 
 export const getProfile = () => apiFetch<{ data: Profile }>("/me");
 export const getOverview = () => apiFetch<{ data: Overview }>("/overview");
